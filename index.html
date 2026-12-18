@@ -1260,11 +1260,11 @@
   }
   function salesTableHTML(list){
     if (!list.length) return '<p>لا مبيعات مسجلة.</p>';
-    return '<table><thead><tr><th>الوقت</th><th>المنتج</th><th>الكمية</th><th>المبلغ</th><th>الدفع</th></tr></thead><tbody>' +
+    return '<table><thead><tr><th>الوقت</th><th>المنتج</th><th>الكمية</th><th>المبلغ</th><th>الدفع</th><th>ملاحظة</th></tr></thead><tbody>' +
       list.map(function(s){
         var d = new Date(s.ts);
         return '<tr><td>' + todayKey(s.ts) + ' ' + String(d.getHours()).padStart(2, "0") + ':' + String(d.getMinutes()).padStart(2, "0") + '</td>' +
-          '<td>' + esc(s.name) + '</td><td>' + s.qty + '</td><td>' + s.total.toLocaleString("en-US") + ' وون</td><td>' + esc(s.pay || "") + '</td></tr>';
+          '<td>' + esc(s.name) + '</td><td>' + s.qty + '</td><td>' + s.total.toLocaleString("en-US") + ' وون</td><td>' + esc(s.pay || "") + '</td><td>' + esc(s.note || "") + '</td></tr>';
       }).join("") + '</tbody></table>' +
       '<div class="p-total">المجموع: ' + sumSales(list).toLocaleString("en-US") + ' وون — ' + list.length + ' عملية</div>';
   }
