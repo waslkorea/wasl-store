@@ -827,7 +827,7 @@
 
   /* ---------- product lightbox + admin dashboard ---------- */
   var ADMIN_KEY = "wasl_admin_v1";
-  var DB = { pin:"1234", added:[], edits:{}, deleted:[], stock:{}, sales:[] };
+  var DB = { pin:"1234", added:[], edits:{}, deleted:[], stock:{}, sales:[], deletedSales:[] };
   try {
     var savedDB = JSON.parse(localStorage.getItem(ADMIN_KEY) || "null");
     if (savedDB && typeof savedDB === "object"){
@@ -837,6 +837,7 @@
       DB.deleted = savedDB.deleted || [];
       DB.stock = savedDB.stock || {};
       DB.sales = savedDB.sales || [];
+      DB.deletedSales = savedDB.deletedSales || [];
     }
   } catch(e){}
   function saveDB(){
@@ -888,14 +889,17 @@
     return { "apikey": SB_ANON, "Authorization": "Bearer " + (token || SB_ANON), "Content-Type": "application/json" };
   }
   function sharedData(){
-    return { added: DB.added, edits: DB.edits, deleted: DB.deleted, stock: DB.stock, sales: DB.sales };
+    return { added: DB.added, edits: DB.edits, deleted: DB.deleted, stock: DB.stock, sales: DB.sales, deletedSales: DB.deletedSales || [] };
   }
   function mergeSales(remoteSales){
+    var gone = {};
+    (DB.deletedSales || []).forEach(function(id){ gone[id] = true; });
+    DB.sales = DB.sales.filter(function(s){ return !gone[s.id]; });
     var ids = {};
     DB.sales.forEach(function(s){ ids[s.id] = true; });
     var addedAny = false;
     (remoteSales || []).forEach(function(s){
-      if (!ids[s.id]){ DB.sales.push(s); addedAny = true; }
+      if (!ids[s.id] && !gone[s.id]){ DB.sales.push(s); addedAny = true; }
     });
     DB.sales.sort(function(a, b){ return b.ts - a.ts; });
     return addedAny;
@@ -907,6 +911,9 @@
       (data.sales && data.sales.length);
     if (!hasRemote) return false;
     var before = JSON.stringify(sharedData());
+    var tomb = {};
+    (DB.deletedSales || []).concat(data.deletedSales || []).forEach(function(id){ tomb[id] = true; });
+    DB.deletedSales = Object.keys(tomb);
     DB.added = data.added || []; DB.edits = data.edits || {};
     DB.deleted = data.deleted || []; DB.stock = data.stock || {};
     mergeSales(data.sales || []);
@@ -950,7 +957,12 @@
       fetch(SB_URL + "/rest/v1/wasl_state?id=eq.1&select=data", { headers: sbHeaders() })
         .then(function(r){ return r.ok ? r.json() : null; })
         .then(function(rows){
-          if (rows && rows[0] && rows[0].data) mergeSales(rows[0].data.sales || []);
+          if (rows && rows[0] && rows[0].data){
+            var tomb2 = {};
+            (DB.deletedSales || []).concat(rows[0].data.deletedSales || []).forEach(function(id){ tomb2[id] = true; });
+            DB.deletedSales = Object.keys(tomb2);
+            mergeSales(rows[0].data.sales || []);
+          }
           return fetch(SB_URL + "/rest/v1/wasl_state?id=eq.1", {
             method: "PATCH",
             headers: Object.assign(sbHeaders(token), { "Prefer": "return=representation" }),
@@ -1368,8 +1380,11 @@
         saveDB(); refreshStore(); renderAdmin(); toast("استُعيد المنتج");
       }
       else if (delSale){
-        DB.sales = DB.sales.filter(function(s){ return s.id !== delSale.getAttribute("data-del-sale"); });
-        saveDB(); renderAdmin();
+        var dsId = delSale.getAttribute("data-del-sale");
+        DB.deletedSales = DB.deletedSales || [];
+        if (DB.deletedSales.indexOf(dsId) === -1) DB.deletedSales.push(dsId);
+        DB.sales = DB.sales.filter(function(s){ return s.id !== dsId; });
+        saveDB(); renderAdmin(); toast("حُذفت العملية نهائيًا");
       }
       else if (inc || dec){
         var sid = (inc || dec).getAttribute(inc ? "data-stock-inc" : "data-stock-dec");
@@ -1458,7 +1473,7 @@
             DB.pin = data.pin || DB.pin;
             DB.added = data.added || []; DB.edits = data.edits || {};
             DB.deleted = data.deleted || []; DB.stock = data.stock || {};
-            DB.sales = data.sales || [];
+            DB.sales = data.sales || []; DB.deletedSales = data.deletedSales || [];
             saveDB(); refreshStore(); renderAdmin(); toast("استُوردت النسخة الاحتياطية");
           } catch(err){ toast("ملف غير صالح"); }
         };
