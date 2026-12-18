@@ -648,12 +648,14 @@
 
   function cardHTML(p){
     var media = p.img
-      ? '<div class="ph"><img src="' + p.img + '" alt="' + esc(p.name) + ' في متجر وصل" loading="lazy" /></div>'
-      : '<div class="ph tile"><div><div class="mono">' + esc(p.mono || "عطر") + '</div><small>' + esc(p.name) + '</small></div></div>';
+      ? '<div class="ph" data-view="' + p.id + '" role="button" aria-label="عرض ' + esc(p.name) + ' كاملًا"><img src="' + p.img + '" alt="' + esc(p.name) + ' في متجر وصل" loading="lazy" /></div>'
+      : '<div class="ph tile" data-view="' + p.id + '" role="button" aria-label="عرض ' + esc(p.name) + ' كاملًا"><div><div class="mono">' + esc(p.mono || "عطر") + '</div><small>' + esc(p.name) + '</small></div></div>';
     var action, price;
     if (p.price != null){
       price = '<div class="price num">' + p.price.toLocaleString("en-US") + ' <small>وون</small></div>';
-      action = '<button class="add-btn" type="button" data-add="' + p.id + '">أضف إلى السلة</button>';
+      action = p.stock === 0
+        ? '<button class="add-btn" type="button" disabled>نفدت الكمية</button>'
+        : '<button class="add-btn" type="button" data-add="' + p.id + '">أضف إلى السلة</button>';
     } else {
       price = '<div class="price ask">السعر يُؤكد بالواتساب</div>';
       var msg = encodeURIComponent("السلام عليكم، أستفسر عن سعر " + p.name + " في متجر وصل.");
@@ -664,6 +666,7 @@
         '<span class="cat-label">' + esc(CAT_LABEL[p.cat]) + '</span>' +
         '<h3>' + esc(p.name) + '</h3>' +
         (p.size ? '<span class="size">' + esc(p.size) + '</span>' : '') +
+        (p.stock != null ? '<span class="stock-note' + (p.stock <= 0 ? ' out' : '') + '">' + (p.stock <= 0 ? 'نفدت الكمية' : 'المتبقي: ' + p.stock) + '</span>' : '') +
         '<div class="row">' + price + action + '</div>' +
       '</div></article>';
   }
@@ -820,6 +823,467 @@
       toast(addr);
     }
   });
+
+
+  /* ---------- product lightbox + admin dashboard ---------- */
+  var ADMIN_KEY = "wasl_admin_v1";
+  var DB = { pin:"1234", added:[], edits:{}, deleted:[], stock:{}, sales:[] };
+  try {
+    var savedDB = JSON.parse(localStorage.getItem(ADMIN_KEY) || "null");
+    if (savedDB && typeof savedDB === "object"){
+      DB.pin = savedDB.pin || "1234";
+      DB.added = savedDB.added || [];
+      DB.edits = savedDB.edits || {};
+      DB.deleted = savedDB.deleted || [];
+      DB.stock = savedDB.stock || {};
+      DB.sales = savedDB.sales || [];
+    }
+  } catch(e){}
+  function saveDB(){
+    try { localStorage.setItem(ADMIN_KEY, JSON.stringify(DB)); return true; }
+    catch(e){ toast("مساحة التخزين ممتلئة — صدّر نسخة احتياطية وقلّل حجم الصور"); return false; }
+  }
+  var DEFAULT_PRODUCTS = PRODUCTS.slice();
+  function applyProducts(){
+    var list = DEFAULT_PRODUCTS.filter(function(p){ return DB.deleted.indexOf(p.id) === -1; })
+      .map(function(p){
+        var copy = {}; for (var k in p) copy[k] = p[k];
+        var ed = DB.edits[p.id];
+        if (ed){ for (var k2 in ed) copy[k2] = ed[k2]; }
+        if (DB.stock[p.id] != null) copy.stock = DB.stock[p.id];
+        return copy;
+      });
+    DB.added.forEach(function(p){
+      var copy = {}; for (var k in p) copy[k] = p[k];
+      if (DB.stock[p.id] != null) copy.stock = DB.stock[p.id];
+      list.push(copy);
+    });
+    PRODUCTS = list;
+    BY_ID = {};
+    PRODUCTS.forEach(function(p){ BY_ID[p.id] = p; });
+  }
+  applyProducts();
+
+  var adminCSS = document.createElement("style");
+  adminCSS.textContent =
+    ".card .ph[data-view]{cursor:zoom-in}" +
+    ".stock-note{font-size:.8rem;font-weight:700;color:var(--muted)}" +
+    ".stock-note.out{color:#b3261e}" +
+    ".modal-bg{position:fixed;inset:0;background:rgba(10,18,13,.72);z-index:90;display:none;align-items:center;justify-content:center;padding:14px}" +
+    ".modal-bg.open{display:flex}" +
+    ".modal-box{background:var(--surface);color:var(--ink);border-radius:18px;max-width:560px;width:100%;max-height:92vh;overflow:auto;box-shadow:var(--shadow)}" +
+    ".modal-box .m-img{width:100%;max-height:56vh;object-fit:contain;background:var(--surface-2)}" +
+    ".modal-box .m-body{padding:16px 18px 20px}" +
+    ".modal-box h3{margin:2px 0 4px;font-size:1.25rem}" +
+    ".m-close{position:sticky;top:10px;float:left;margin:10px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:1.1rem;z-index:2}" +
+    ".qty-row{display:flex;align-items:center;gap:12px;margin:14px 0}" +
+    ".qty-row button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:1.2rem;font-weight:800}" +
+    ".qty-row .q{font-size:1.15rem;font-weight:800;min-width:34px;text-align:center}" +
+    ".admin-box{max-width:860px}" +
+    ".admin-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface);z-index:3}" +
+    ".admin-head h3{margin:0}" +
+    ".admin-tabs{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px 0}" +
+    ".admin-tabs button{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:800}" +
+    ".admin-tabs button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}" +
+    ".admin-body{padding:14px 18px 22px}" +
+    ".a-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}" +
+    ".a-stat{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:12px}" +
+    ".a-stat b{display:block;font-size:1.25rem;color:var(--green)}" +
+    ".a-stat span{color:var(--muted);font-size:.85rem;font-weight:700}" +
+    ".a-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}" +
+    ".a-form .full{grid-column:1/-1}" +
+    ".a-form label{font-size:.85rem;font-weight:800;color:var(--muted);display:block;margin-bottom:4px}" +
+    ".a-form input,.a-form select,.a-form textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit}" +
+    ".a-btn{background:var(--green);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:800}" +
+    ".a-btn.ghost{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}" +
+    ".a-btn.danger{background:#b3261e}" +
+    ".a-btn.small{padding:6px 12px;border-radius:9px;font-size:.85rem}" +
+    ".a-table{width:100%;border-collapse:collapse;font-size:.92rem}" +
+    ".a-table th,.a-table td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}" +
+    ".a-table img{width:42px;height:42px;object-fit:cover;border-radius:8px}" +
+    ".a-low{color:#b3261e;font-weight:800}" +
+    ".a-note{color:var(--muted);font-size:.88rem}" +
+    ".admin-link{display:inline-block;margin-top:10px;font-weight:800;color:var(--green);background:none;border:0;padding:6px 0}" +
+    "@media (max-width:640px){.a-form{grid-template-columns:1fr}.a-table{font-size:.84rem}}";
+  document.head.appendChild(adminCSS);
+
+  /* ----- lightbox ----- */
+  var lb = document.createElement("div");
+  lb.className = "modal-bg"; lb.id = "lightbox";
+  lb.innerHTML = '<div class="modal-box" role="dialog" aria-modal="true">' +
+    '<button class="m-close" type="button" data-lb-close aria-label="إغلاق">✕</button>' +
+    '<div id="lbContent"></div></div>';
+  document.body.appendChild(lb);
+  var lbQty = 1, lbId = null;
+  function openProduct(id){
+    var p = BY_ID[id]; if (!p) return;
+    lbId = id; lbQty = 1;
+    var media = p.img
+      ? '<img class="m-img" src="' + p.img + '" alt="' + esc(p.name) + '" />'
+      : '<div class="m-img" style="display:grid;place-items:center;min-height:220px;font-size:2rem;font-weight:800;color:var(--green)">' + esc(p.mono || p.name) + '</div>';
+    var stock = (p.stock != null)
+      ? '<div class="stock-note' + (p.stock <= 0 ? ' out' : '') + '">' + (p.stock <= 0 ? 'نفدت الكمية حاليًا' : 'المتبقي في المخزون: ' + p.stock) + '</div>' : '';
+    document.getElementById("lbContent").innerHTML = media +
+      '<div class="m-body"><span class="cat-label">' + esc(CAT_LABEL[p.cat] || "") + '</span>' +
+      '<h3>' + esc(p.name) + '</h3>' +
+      (p.size ? '<div class="size">' + esc(p.size) + '</div>' : '') + stock +
+      '<div class="price num" style="margin-top:8px">' + (p.price != null ? p.price.toLocaleString("en-US") + ' <small>وون</small>' : 'السعر يُؤكد بالواتساب') + '</div>' +
+      (p.price != null && p.stock !== 0
+        ? '<div class="qty-row"><button type="button" data-lb-dec>−</button><span class="q num" id="lbQty">1</span><button type="button" data-lb-inc>+</button></div>' +
+          '<button class="btn btn-wa" type="button" data-lb-add style="width:100%">أضف إلى السلة</button>'
+        : '<a class="btn btn-wa" style="width:100%;display:block;text-align:center" target="_blank" rel="noopener" href="' + WA + '?text=' + encodeURIComponent("السلام عليكم، أستفسر عن " + p.name + " في متجر وصل.") + '">اسأل بالواتساب</a>') +
+      '</div>';
+    lb.classList.add("open");
+  }
+  function closeLightbox(){ lb.classList.remove("open"); }
+  lb.addEventListener("click", function(e){
+    if (e.target === lb || e.target.closest("[data-lb-close]")) closeLightbox();
+    else if (e.target.closest("[data-lb-inc]")){ lbQty++; document.getElementById("lbQty").textContent = lbQty; }
+    else if (e.target.closest("[data-lb-dec]")){ lbQty = Math.max(1, lbQty - 1); document.getElementById("lbQty").textContent = lbQty; }
+    else if (e.target.closest("[data-lb-add]")){
+      cart.set(lbId, (cart.get(lbId) || 0) + lbQty);
+      updateCart(); closeLightbox(); toast("أُضيف إلى السلة");
+    }
+  });
+  catalogEl.addEventListener("click", function(e){
+    var ph = e.target.closest("[data-view]");
+    if (ph) openProduct(ph.getAttribute("data-view"));
+  });
+
+  /* ----- admin ----- */
+  var adm = document.createElement("div");
+  adm.className = "modal-bg"; adm.id = "adminModal";
+  adm.innerHTML = '<div class="modal-box admin-box" role="dialog" aria-modal="true" aria-label="لوحة التحكم">' +
+    '<div class="admin-head"><h3>لوحة تحكم متجر وصل</h3>' +
+    '<button class="a-btn ghost small" type="button" data-adm-close>إغلاق</button></div>' +
+    '<div class="admin-tabs" id="admTabs">' +
+    ["products:المنتجات","sales:مبيعات اليوم","stock:المخزون","reports:التقارير"].map(function(t){
+      var p = t.split(":");
+      return '<button type="button" data-tab="' + p[0] + '" aria-pressed="' + (p[0] === "products") + '">' + p[1] + '</button>';
+    }).join("") + '</div>' +
+    '<div class="admin-body" id="admBody"></div></div>';
+  document.body.appendChild(adm);
+  var admTab = "products", editingId = null, pendingImg = null;
+
+  function todayKey(ts){
+    var d = new Date(ts || Date.now());
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function salesOn(key){ return DB.sales.filter(function(s){ return todayKey(s.ts) === key; }); }
+  function sumSales(list){ return list.reduce(function(a, s){ return a + s.total; }, 0); }
+  function refreshStore(){ applyProducts(); cart.clear(); updateCart(); render(); }
+
+  function admProducts(){
+    var rows = PRODUCTS.map(function(p){
+      return '<tr><td>' + (p.img ? '<img src="' + p.img + '" alt="" />' : '') + '</td>' +
+        '<td><b>' + esc(p.name) + '</b><br /><span class="a-note">' + esc(CAT_LABEL[p.cat] || "") + (p.size ? ' · ' + esc(p.size) : '') + '</span></td>' +
+        '<td class="num">' + (p.price != null ? p.price.toLocaleString("en-US") : '—') + '</td>' +
+        '<td class="num' + (p.stock != null && p.stock <= 3 ? ' a-low' : '') + '">' + (p.stock != null ? p.stock : 'غير محدد') + '</td>' +
+        '<td style="white-space:nowrap"><button class="a-btn ghost small" type="button" data-edit="' + p.id + '">تعديل</button> ' +
+        '<button class="a-btn danger small" type="button" data-del="' + p.id + '">حذف</button></td></tr>';
+    }).join("");
+    var ed = editingId ? BY_ID[editingId] : null;
+    var catOpts = CATS.slice(1).map(function(c){
+      return '<option value="' + c.id + '"' + (ed && ed.cat === c.id ? ' selected' : '') + '>' + esc(c.label) + '</option>';
+    }).join("");
+    return '<h4 style="margin:4px 0 10px">' + (ed ? 'تعديل منتج' : 'إضافة منتج جديد') + '</h4>' +
+      '<form class="a-form" id="prodForm">' +
+      '<div class="full"><label>اسم المنتج</label><input name="name" required value="' + (ed ? esc(ed.name) : '') + '" /></div>' +
+      '<div><label>القسم</label><select name="cat">' + catOpts + '</select></div>' +
+      '<div><label>الحجم / الوزن</label><input name="size" value="' + (ed ? esc(ed.size || '') : '') + '" placeholder="مثال: 500غ" /></div>' +
+      '<div><label>السعر بالوون</label><input name="price" type="number" min="0" step="100" required value="' + (ed && ed.price != null ? ed.price : '') + '" /></div>' +
+      '<div><label>المخزون (اتركه فارغًا إن لم تعرفه)</label><input name="stock" type="number" min="0" step="1" value="' + (ed && ed.stock != null ? ed.stock : '') + '" /></div>' +
+      '<div class="full"><label>صورة المنتج</label><input name="img" type="file" accept="image/*" /></div>' +
+      '<div class="full" style="display:flex;gap:8px;flex-wrap:wrap"><button class="a-btn" type="submit">' + (ed ? 'حفظ التعديل' : 'إضافة المنتج') + '</button>' +
+      (ed ? '<button class="a-btn ghost" type="button" data-cancel-edit>إلغاء</button>' : '') + '</div></form>' +
+      '<p class="a-note">المنتجات: ' + PRODUCTS.length + ' منتجًا. التعديلات تُحفظ على هذا الجهاز/المتصفح؛ العملاء على أجهزة أخرى يرون النسخة المنشورة حتى نربط قاعدة بيانات.</p>' +
+      '<div style="overflow:auto"><table class="a-table"><thead><tr><th></th><th>المنتج</th><th>السعر</th><th>المخزون</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  function admSales(){
+    var today = salesOn(todayKey());
+    var opts = PRODUCTS.map(function(p){
+      return '<option value="' + p.id + '">' + esc(p.name) + ' — ' + (p.price != null ? p.price.toLocaleString("en-US") : '؟') + ' وون</option>';
+    }).join("");
+    var rows = today.slice().reverse().map(function(s){
+      var t = new Date(s.ts);
+      return '<tr><td class="num">' + String(t.getHours()).padStart(2, "0") + ':' + String(t.getMinutes()).padStart(2, "0") + '</td>' +
+        '<td>' + esc(s.name) + (s.note ? '<br /><span class="a-note">' + esc(s.note) + '</span>' : '') + '</td>' +
+        '<td class="num">' + s.qty + '</td><td class="num">' + s.total.toLocaleString("en-US") + '</td>' +
+        '<td>' + esc(s.pay || '') + '</td>' +
+        '<td><button class="a-btn danger small" type="button" data-del-sale="' + s.id + '">حذف</button></td></tr>';
+    }).join("");
+    return '<div class="a-grid">' +
+      '<div class="a-stat"><b class="num">' + sumSales(today).toLocaleString("en-US") + ' وون</b><span>مبيعات اليوم</span></div>' +
+      '<div class="a-stat"><b class="num">' + today.length + '</b><span>عملية بيع اليوم</span></div>' +
+      '<div class="a-stat"><b class="num">' + today.reduce(function(a, s){ return a + s.qty; }, 0) + '</b><span>قطعة مباعة اليوم</span></div></div>' +
+      '<h4 style="margin:4px 0 10px">تسجيل عملية بيع</h4>' +
+      '<form class="a-form" id="saleForm">' +
+      '<div class="full"><label>المنتج</label><select name="product">' + opts + '</select></div>' +
+      '<div><label>الكمية</label><input name="qty" type="number" min="1" step="1" value="1" required /></div>' +
+      '<div><label>سعر القطعة بالوون (اتركه فارغًا لسعر المنتج)</label><input name="price" type="number" min="0" step="100" /></div>' +
+      '<div><label>طريقة الدفع</label><select name="pay"><option>نقدًا</option><option>تحويل بنكي</option><option>بطاقة</option><option>واتساب / توصيل</option></select></div>' +
+      '<div><label>ملاحظة</label><input name="note" placeholder="اختياري" /></div>' +
+      '<div class="full"><button class="a-btn" type="submit">تسجيل البيع</button></div></form>' +
+      (today.length
+        ? '<div style="overflow:auto"><table class="a-table"><thead><tr><th>الوقت</th><th>المنتج</th><th>الكمية</th><th>المبلغ</th><th>الدفع</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+        : '<p class="a-note">لا مبيعات مسجلة اليوم بعد.</p>');
+  }
+
+  function admStock(){
+    var rows = PRODUCTS.map(function(p){
+      return '<tr><td><b>' + esc(p.name) + '</b></td>' +
+        '<td class="num' + (p.stock != null && p.stock <= 3 ? ' a-low' : '') + '">' + (p.stock != null ? p.stock : 'غير محدد') + '</td>' +
+        '<td style="white-space:nowrap"><button class="a-btn ghost small" type="button" data-stock-dec="' + p.id + '">−</button> ' +
+        '<button class="a-btn ghost small" type="button" data-stock-inc="' + p.id + '">+</button> ' +
+        '<input type="number" min="0" step="1" style="width:76px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)" data-stock-set="' + p.id + '" value="' + (p.stock != null ? p.stock : '') + '" placeholder="العدد" /></td></tr>';
+    }).join("");
+    var low = PRODUCTS.filter(function(p){ return p.stock != null && p.stock <= 3; });
+    return '<p class="a-note">اكتب العدد المتوفر لكل منتج، أو استخدم + و−. المنتجات التي مخزونها 3 أو أقل تظهر بالأحمر، وتسجيل بيع ينقص المخزون تلقائيًا.</p>' +
+      (low.length ? '<p class="a-low">تنبيه مخزون منخفض: ' + low.map(function(p){ return esc(p.name) + ' (' + p.stock + ')'; }).join('، ') + '</p>' : '') +
+      '<div style="overflow:auto"><table class="a-table"><thead><tr><th>المنتج</th><th>المتبقي</th><th>تعديل</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  function admReports(){
+    var now = Date.now(), day = 86400000;
+    var today = salesOn(todayKey());
+    var week = DB.sales.filter(function(s){ return s.ts >= now - 7 * day; });
+    var month = DB.sales.filter(function(s){ return s.ts >= now - 30 * day; });
+    var byProduct = {};
+    month.forEach(function(s){
+      byProduct[s.name] = byProduct[s.name] || { qty:0, total:0 };
+      byProduct[s.name].qty += s.qty; byProduct[s.name].total += s.total;
+    });
+    var best = Object.keys(byProduct).sort(function(a, b){ return byProduct[b].total - byProduct[a].total; }).slice(0, 8);
+    var byPay = {};
+    month.forEach(function(s){ byPay[s.pay || "غير محدد"] = (byPay[s.pay || "غير محدد"] || 0) + s.total; });
+    return '<div class="a-grid">' +
+      '<div class="a-stat"><b class="num">' + sumSales(today).toLocaleString("en-US") + ' وون</b><span>اليوم (' + today.length + ' عملية)</span></div>' +
+      '<div class="a-stat"><b class="num">' + sumSales(week).toLocaleString("en-US") + ' وون</b><span>آخر 7 أيام</span></div>' +
+      '<div class="a-stat"><b class="num">' + sumSales(month).toLocaleString("en-US") + ' وون</b><span>آخر 30 يومًا</span></div>' +
+      '<div class="a-stat"><b class="num">' + PRODUCTS.length + '</b><span>منتج في المتجر</span></div></div>' +
+      '<h4>الأكثر مبيعًا (آخر 30 يومًا)</h4>' +
+      (best.length
+        ? '<table class="a-table"><tbody>' + best.map(function(n){
+            return '<tr><td>' + esc(n) + '</td><td class="num">' + byProduct[n].qty + ' قطعة</td><td class="num">' + byProduct[n].total.toLocaleString("en-US") + ' وون</td></tr>';
+          }).join("") + '</tbody></table>'
+        : '<p class="a-note">لا مبيعات مسجلة بعد.</p>') +
+      '<h4>حسب طريقة الدفع (آخر 30 يومًا)</h4>' +
+      (Object.keys(byPay).length
+        ? '<table class="a-table"><tbody>' + Object.keys(byPay).map(function(k){
+            return '<tr><td>' + esc(k) + '</td><td class="num">' + byPay[k].toLocaleString("en-US") + ' وون</td></tr>';
+          }).join("") + '</tbody></table>'
+        : '<p class="a-note">لا بيانات بعد.</p>') +
+      '<h4>النسخ الاحتياطي والإعدادات</h4>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button class="a-btn ghost small" type="button" data-export>تصدير نسخة احتياطية</button>' +
+      '<label class="a-btn ghost small" style="cursor:pointer">استيراد نسخة<input type="file" accept="application/json" data-import hidden /></label>' +
+      '<button class="a-btn ghost small" type="button" data-csv>تصدير المبيعات CSV</button>' +
+      '<button class="a-btn ghost small" type="button" data-pin>تغيير رمز الدخول</button>' +
+      '<button class="a-btn danger small" type="button" data-reset-products>استعادة المنتجات الأصلية</button></div>' +
+      '<p class="a-note">بيانات لوحة التحكم محفوظة على هذا الجهاز/المتصفح فقط. صدّر نسخة احتياطية بانتظام، وللمزامنة بين الأجهزة وظهور المنتجات الجديدة للعملاء تلقائيًا نحتاج ربط قاعدة بيانات.</p>';
+  }
+
+  function renderAdmin(){
+    Array.prototype.forEach.call(document.querySelectorAll("#admTabs button"), function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-tab") === admTab ? "true" : "false");
+    });
+    var body = document.getElementById("admBody");
+    body.innerHTML = admTab === "products" ? admProducts()
+      : admTab === "sales" ? admSales()
+      : admTab === "stock" ? admStock() : admReports();
+    bindAdmin(body);
+  }
+
+  function readImageFile(file, done){
+    if (!file){ done(null); return; }
+    var reader = new FileReader();
+    reader.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var scale = Math.min(1, 500 / img.width);
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        done(canvas.toDataURL("image/jpeg", 0.72));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function bindAdmin(body){
+    var prodForm = body.querySelector("#prodForm");
+    if (prodForm) prodForm.addEventListener("submit", function(e){
+      e.preventDefault();
+      var fd = new FormData(prodForm);
+      readImageFile(prodForm.querySelector('input[name=img]').files[0], function(imgData){
+        var fields = {
+          name: String(fd.get("name")).trim(),
+          cat: String(fd.get("cat")),
+          size: String(fd.get("size")).trim(),
+          price: Number(fd.get("price"))
+        };
+        var stockVal = fd.get("stock");
+        if (editingId){
+          var isCustom = DB.added.some(function(p){ return p.id === editingId; });
+          if (isCustom){
+            DB.added = DB.added.map(function(p){
+              if (p.id !== editingId) return p;
+              var c = {}; for (var k in p) c[k] = p[k];
+              for (var k2 in fields) c[k2] = fields[k2];
+              if (imgData) c.img = imgData;
+              return c;
+            });
+          } else {
+            var ed = DB.edits[editingId] || {};
+            for (var k3 in fields) ed[k3] = fields[k3];
+            if (imgData) ed.img = imgData;
+            DB.edits[editingId] = ed;
+          }
+          if (stockVal === "") delete DB.stock[editingId];
+          else DB.stock[editingId] = Number(stockVal);
+          editingId = null;
+          toast("حُفظ التعديل");
+        } else {
+          var id = "custom-" + Date.now();
+          DB.added.push({ id:id, cat:fields.cat, name:fields.name, size:fields.size,
+            price:fields.price, img:imgData, mono:fields.name, keys:fields.name });
+          if (stockVal !== "") DB.stock[id] = Number(stockVal);
+          toast("أُضيف المنتج");
+        }
+        saveDB(); refreshStore(); renderAdmin();
+      });
+    });
+
+    var saleForm = body.querySelector("#saleForm");
+    if (saleForm) saleForm.addEventListener("submit", function(e){
+      e.preventDefault();
+      var fd = new FormData(saleForm);
+      var p = BY_ID[String(fd.get("product"))]; if (!p) return;
+      var qty = Math.max(1, Number(fd.get("qty")) || 1);
+      var unit = fd.get("price") === "" ? (p.price || 0) : Number(fd.get("price"));
+      DB.sales.push({ id:"s" + Date.now(), ts:Date.now(), productId:p.id, name:p.name,
+        qty:qty, unitPrice:unit, total:unit * qty, pay:String(fd.get("pay")), note:String(fd.get("note")).trim() });
+      if (DB.stock[p.id] != null) DB.stock[p.id] = Math.max(0, DB.stock[p.id] - qty);
+      saveDB(); refreshStore(); renderAdmin();
+      toast("سُجل البيع: " + (unit * qty).toLocaleString("en-US") + " وون");
+    });
+
+    body.addEventListener("click", function(e){
+      var edit = e.target.closest("[data-edit]"), del = e.target.closest("[data-del]"),
+          cancel = e.target.closest("[data-cancel-edit]"),
+          delSale = e.target.closest("[data-del-sale]"),
+          inc = e.target.closest("[data-stock-inc]"), dec = e.target.closest("[data-stock-dec]");
+      if (edit){ editingId = edit.getAttribute("data-edit"); renderAdmin(); adm.querySelector(".modal-box").scrollTop = 0; }
+      else if (cancel){ editingId = null; renderAdmin(); }
+      else if (del){
+        var id = del.getAttribute("data-del");
+        if (!confirm("حذف هذا المنتج من المتجر؟")) return;
+        DB.added = DB.added.filter(function(p){ return p.id !== id; });
+        if (DEFAULT_PRODUCTS.some(function(p){ return p.id === id; }) && DB.deleted.indexOf(id) === -1) DB.deleted.push(id);
+        saveDB(); refreshStore(); renderAdmin(); toast("حُذف المنتج");
+      }
+      else if (delSale){
+        DB.sales = DB.sales.filter(function(s){ return s.id !== delSale.getAttribute("data-del-sale"); });
+        saveDB(); renderAdmin();
+      }
+      else if (inc || dec){
+        var sid = (inc || dec).getAttribute(inc ? "data-stock-inc" : "data-stock-dec");
+        var cur = DB.stock[sid] != null ? DB.stock[sid] : 0;
+        DB.stock[sid] = Math.max(0, cur + (inc ? 1 : -1));
+        saveDB(); refreshStore(); renderAdmin();
+      }
+      else if (e.target.closest("[data-export]")){
+        var blob = new Blob([JSON.stringify(DB, null, 2)], { type:"application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "wasl-store-backup-" + todayKey() + ".json";
+        a.click(); URL.revokeObjectURL(a.href);
+      }
+      else if (e.target.closest("[data-csv]")){
+        var lines = ["date,time,product,qty,unit_price,total,payment,note"];
+        DB.sales.forEach(function(s){
+          var d = new Date(s.ts);
+          lines.push([todayKey(s.ts), d.toTimeString().slice(0, 5),
+            '"' + s.name.replace(/"/g, '""') + '"', s.qty, s.unitPrice, s.total,
+            '"' + (s.pay || "") + '"', '"' + (s.note || "").replace(/"/g, '""') + '"'].join(","));
+        });
+        var blob2 = new Blob(["﻿" + lines.join("\n")], { type:"text/csv;charset=utf-8" });
+        var a2 = document.createElement("a");
+        a2.href = URL.createObjectURL(blob2);
+        a2.download = "wasl-store-sales-" + todayKey() + ".csv";
+        a2.click(); URL.revokeObjectURL(a2.href);
+      }
+      else if (e.target.closest("[data-pin]")){
+        var np = prompt("اكتب رمز الدخول الجديد (4 أرقام أو أكثر):");
+        if (np && np.trim().length >= 4){ DB.pin = np.trim(); saveDB(); toast("تغيّر رمز الدخول"); }
+      }
+      else if (e.target.closest("[data-reset-products]")){
+        if (!confirm("استعادة قائمة المنتجات الأصلية؟ ستُحذف المنتجات المضافة والتعديلات والمخزون، وتبقى المبيعات.")) return;
+        DB.added = []; DB.edits = {}; DB.deleted = []; DB.stock = {};
+        saveDB(); refreshStore(); renderAdmin(); toast("استُعيدت المنتجات الأصلية");
+      }
+    });
+
+    body.addEventListener("change", function(e){
+      var set = e.target.closest("[data-stock-set]");
+      if (set){
+        var id = set.getAttribute("data-stock-set");
+        if (set.value === "") delete DB.stock[id];
+        else DB.stock[id] = Math.max(0, Number(set.value) || 0);
+        saveDB(); refreshStore(); renderAdmin();
+        return;
+      }
+      var imp = e.target.closest("[data-import]");
+      if (imp && imp.files[0]){
+        var reader = new FileReader();
+        reader.onload = function(){
+          try {
+            var data = JSON.parse(reader.result);
+            if (!data || typeof data !== "object") throw new Error("bad");
+            DB.pin = data.pin || DB.pin;
+            DB.added = data.added || []; DB.edits = data.edits || {};
+            DB.deleted = data.deleted || []; DB.stock = data.stock || {};
+            DB.sales = data.sales || [];
+            saveDB(); refreshStore(); renderAdmin(); toast("استُوردت النسخة الاحتياطية");
+          } catch(err){ toast("ملف غير صالح"); }
+        };
+        reader.readAsText(imp.files[0]);
+      }
+    });
+  }
+
+  document.getElementById("admTabs").addEventListener("click", function(e){
+    var b = e.target.closest("[data-tab]");
+    if (b){ admTab = b.getAttribute("data-tab"); editingId = null; renderAdmin(); }
+  });
+  adm.addEventListener("click", function(e){
+    if (e.target === adm || e.target.closest("[data-adm-close]")) adm.classList.remove("open");
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape"){ closeLightbox(); adm.classList.remove("open"); }
+  });
+
+  function openAdmin(){
+    var pin = prompt("رمز دخول لوحة التحكم:");
+    if (pin === null) return;
+    if (pin.trim() !== DB.pin){ toast("رمز غير صحيح"); return; }
+    admTab = "products"; editingId = null;
+    renderAdmin();
+    adm.classList.add("open");
+  }
+  var footerFirst = document.querySelector("footer.site .footer-in > div");
+  if (footerFirst){
+    var adminBtn = document.createElement("button");
+    adminBtn.type = "button"; adminBtn.className = "admin-link";
+    adminBtn.textContent = "🔒 لوحة التحكم";
+    adminBtn.addEventListener("click", openAdmin);
+    footerFirst.appendChild(adminBtn);
+  }
+  if (location.hash === "#admin") openAdmin();
+
 
   render();
   updateCart();
