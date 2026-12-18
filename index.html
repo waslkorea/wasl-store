@@ -905,11 +905,12 @@
       (data.deleted && data.deleted.length) || (data.stock && Object.keys(data.stock).length) ||
       (data.sales && data.sales.length);
     if (!hasRemote) return false;
+    var before = JSON.stringify(sharedData());
     DB.added = data.added || []; DB.edits = data.edits || {};
     DB.deleted = data.deleted || []; DB.stock = data.stock || {};
     mergeSales(data.sales || []);
     try { localStorage.setItem(ADMIN_KEY, JSON.stringify(DB)); } catch(e){}
-    return true;
+    return JSON.stringify(sharedData()) !== before;
   }
   function pullRemote(done){
     fetch(SB_URL + "/rest/v1/wasl_state?id=eq.1&select=data,updated_at", { headers: sbHeaders() })
@@ -1278,7 +1279,10 @@
     reader.readAsDataURL(file);
   }
 
+  var admBodyBound = false;
   function bindAdmin(body){
+    var firstBind = !admBodyBound;
+    admBodyBound = true;
     var prodForm = body.querySelector("#prodForm");
     if (prodForm) prodForm.addEventListener("submit", function(e){
       e.preventDefault();
@@ -1336,7 +1340,7 @@
       toast("سُجل البيع: " + (unit * qty).toLocaleString("en-US") + " وون");
     });
 
-    body.addEventListener("click", function(e){
+    if (firstBind) body.addEventListener("click", function(e){
       var edit = e.target.closest("[data-edit]"), del = e.target.closest("[data-del]"),
           cancel = e.target.closest("[data-cancel-edit]"),
           delSale = e.target.closest("[data-del-sale]"),
@@ -1423,7 +1427,7 @@
       }
     });
 
-    body.addEventListener("change", function(e){
+    if (firstBind) body.addEventListener("change", function(e){
       var set = e.target.closest("[data-stock-set]");
       if (set){
         var id = set.getAttribute("data-stock-set");
