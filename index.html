@@ -840,7 +840,7 @@
     }
   } catch(e){}
   function saveDB(){
-    try { localStorage.setItem(ADMIN_KEY, JSON.stringify(DB)); return true; }
+    try { localStorage.setItem(ADMIN_KEY, JSON.stringify(DB)); if (typeof schedulePush === "function") schedulePush(); return true; }
     catch(e){ toast("مساحة التخزين ممتلئة — صدّر نسخة احتياطية وقلّل حجم الصور"); return false; }
   }
   var DEFAULT_PRODUCTS = PRODUCTS.slice();
@@ -863,6 +863,114 @@
     PRODUCTS.forEach(function(p){ BY_ID[p.id] = p; });
   }
   applyProducts();
+
+  /* ----- cloud sync (Supabase) ----- */
+  var SB_URL = "https://cwhvelwblcxrrqzcsqxu.supabase.co";
+  var SB_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN3aHZlbHdibGN4cnJxemNzcXh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1ODAxOTUsImV4cCI6MjExMzE1NjE5NX0.cWYr2KxP2SVgXW7N6d8ZzO2YKsBxXb-Q78beyUZQi_8";
+  var SESSION_KEY = "wasl_session_v1";
+  var session = null;
+  try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch(e){}
+  var lastRemoteAt = null, pushTimer = null, syncState = "idle";
+  function setSync(state){
+    syncState = state;
+    var el = document.getElementById("syncStatus");
+    if (el) el.textContent = state === "ok" ? "☁ متزامن" : state === "saving" ? "☁ جارٍ الحفظ…" : state === "error" ? "⚠ تعذّرت المزامنة" : "";
+  }
+  function saveSession(s){
+    session = s;
+    try {
+      if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+      else localStorage.removeItem(SESSION_KEY);
+    } catch(e){}
+  }
+  function sbHeaders(token){
+    return { "apikey": SB_ANON, "Authorization": "Bearer " + (token || SB_ANON), "Content-Type": "application/json" };
+  }
+  function sharedData(){
+    return { added: DB.added, edits: DB.edits, deleted: DB.deleted, stock: DB.stock, sales: DB.sales };
+  }
+  function mergeSales(remoteSales){
+    var ids = {};
+    DB.sales.forEach(function(s){ ids[s.id] = true; });
+    var addedAny = false;
+    (remoteSales || []).forEach(function(s){
+      if (!ids[s.id]){ DB.sales.push(s); addedAny = true; }
+    });
+    DB.sales.sort(function(a, b){ return b.ts - a.ts; });
+    return addedAny;
+  }
+  function applyRemote(data){
+    if (!data || typeof data !== "object") return false;
+    var hasRemote = (data.added && data.added.length) || (data.edits && Object.keys(data.edits).length) ||
+      (data.deleted && data.deleted.length) || (data.stock && Object.keys(data.stock).length) ||
+      (data.sales && data.sales.length);
+    if (!hasRemote) return false;
+    DB.added = data.added || []; DB.edits = data.edits || {};
+    DB.deleted = data.deleted || []; DB.stock = data.stock || {};
+    mergeSales(data.sales || []);
+    try { localStorage.setItem(ADMIN_KEY, JSON.stringify(DB)); } catch(e){}
+    return true;
+  }
+  function pullRemote(done){
+    fetch(SB_URL + "/rest/v1/wasl_state?id=eq.1&select=data,updated_at", { headers: sbHeaders() })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(rows){
+        if (rows && rows[0] && rows[0].updated_at !== lastRemoteAt){
+          lastRemoteAt = rows[0].updated_at;
+          if (applyRemote(rows[0].data)){
+            if (typeof refreshStore === "function") refreshStore();
+            var admEl = document.getElementById("adminModal");
+            if (admEl && admEl.classList.contains("open") && typeof renderAdmin === "function") renderAdmin();
+          }
+        }
+        if (done) done(true);
+      })
+      .catch(function(){ if (done) done(false); });
+  }
+  function ensureToken(done){
+    if (!session || !session.access_token){ done(null); return; }
+    if (session.expires_at && session.expires_at * 1000 > Date.now() + 60000){ done(session.access_token); return; }
+    if (!session.refresh_token){ saveSession(null); done(null); return; }
+    fetch(SB_URL + "/auth/v1/token?grant_type=refresh_token", {
+      method: "POST", headers: sbHeaders(),
+      body: JSON.stringify({ refresh_token: session.refresh_token })
+    }).then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(s){
+        if (s && s.access_token){ saveSession(s); done(s.access_token); }
+        else { saveSession(null); done(null); }
+      }).catch(function(){ done(null); });
+  }
+  function pushRemote(){
+    if (!session) return;
+    setSync("saving");
+    ensureToken(function(token){
+      if (!token){ setSync("error"); return; }
+      fetch(SB_URL + "/rest/v1/wasl_state?id=eq.1&select=data", { headers: sbHeaders() })
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(rows){
+          if (rows && rows[0] && rows[0].data) mergeSales(rows[0].data.sales || []);
+          return fetch(SB_URL + "/rest/v1/wasl_state?id=eq.1", {
+            method: "PATCH",
+            headers: Object.assign(sbHeaders(token), { "Prefer": "return=representation" }),
+            body: JSON.stringify({ data: sharedData(), updated_at: new Date().toISOString() })
+          });
+        })
+        .then(function(r){ return r && r.ok ? r.json() : null; })
+        .then(function(rows){
+          if (rows && rows[0]){ lastRemoteAt = rows[0].updated_at; setSync("ok"); }
+          else setSync("error");
+        })
+        .catch(function(){ setSync("error"); });
+    });
+  }
+  function schedulePush(){
+    if (!session) return;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(pushRemote, 600);
+  }
+  pullRemote();
+  setInterval(function(){ if (!document.hidden) pullRemote(); }, 15000);
+
 
   var adminCSS = document.createElement("style");
   adminCSS.textContent =
@@ -955,6 +1063,7 @@
   adm.className = "modal-bg"; adm.id = "adminModal";
   adm.innerHTML = '<div class="modal-box admin-box" role="dialog" aria-modal="true" aria-label="لوحة التحكم">' +
     '<div class="admin-head"><h3>لوحة تحكم متجر وصل</h3>' +
+    '<span id="syncStatus" class="a-note"></span>' +
     '<button class="a-btn ghost small" type="button" data-adm-close>إغلاق</button></div>' +
     '<div class="admin-tabs" id="admTabs">' +
     ["products:المنتجات","sales:مبيعات اليوم","stock:المخزون","reports:التقارير"].map(function(t){
@@ -1083,9 +1192,9 @@
       '<button class="a-btn ghost small" type="button" data-export>تصدير نسخة احتياطية</button>' +
       '<label class="a-btn ghost small" style="cursor:pointer">استيراد نسخة<input type="file" accept="application/json" data-import hidden /></label>' +
       '<button class="a-btn ghost small" type="button" data-csv>تصدير المبيعات CSV</button>' +
-      '<button class="a-btn ghost small" type="button" data-pin>تغيير رمز الدخول</button>' +
+      '<button class="a-btn ghost small" type="button" data-logout>تسجيل الخروج</button>' +
       '<button class="a-btn danger small" type="button" data-reset-products>استعادة المنتجات الأصلية</button></div>' +
-      '<p class="a-note">بيانات لوحة التحكم محفوظة على هذا الجهاز/المتصفح فقط. صدّر نسخة احتياطية بانتظام، وللمزامنة بين الأجهزة وظهور المنتجات الجديدة للعملاء تلقائيًا نحتاج ربط قاعدة بيانات.</p>';
+      '<p class="a-note">البيانات متزامنة سحابيًا بين الكمبيوتر والتلفون، والمنتجات الجديدة تظهر للعملاء تلقائيًا. صدّر نسخة احتياطية بين فترة وأخرى احتياطًا.</p>';
   }
 
 
@@ -1301,11 +1410,10 @@
         a2.download = "wasl-store-sales-" + todayKey() + ".csv";
         a2.click(); URL.revokeObjectURL(a2.href);
       }
-      else if (e.target.closest("[data-pin]")){
-        askModal("رمز الدخول الجديد (4 أرقام أو أكثر)", true, "password", function(np){
-          if (np && String(np).trim().length >= 4){ DB.pin = String(np).trim(); saveDB(); toast("تغيّر رمز الدخول"); }
-          else toast("الرمز قصير — 4 أرقام على الأقل");
-        });
+      else if (e.target.closest("[data-logout]")){
+        saveSession(null);
+        document.getElementById("adminModal").classList.remove("open");
+        toast("سُجّل الخروج من لوحة التحكم");
       }
       else if (e.target.closest("[data-reset-products]")){
         askModal("استعادة المنتجات الأصلية؟ ستُحذف الإضافات والتعديلات والمخزون، وتبقى المبيعات.", false, null, function(){
@@ -1389,12 +1497,61 @@
     if (e.target === ask || e.target.closest("[data-ask-cancel]")) closeAsk();
   });
 
+  var loginBox = document.createElement("div");
+  loginBox.className = "modal-bg"; loginBox.id = "loginModal"; loginBox.style.zIndex = "120";
+  loginBox.innerHTML = '<div class="modal-box" style="max-width:380px" role="dialog" aria-modal="true">' +
+    '<div class="m-body"><h3>دخول لوحة التحكم</h3>' +
+    '<p class="a-note">نفس الإيميل وكلمة المرور على الكمبيوتر والتلفون.</p>' +
+    '<form id="loginForm"><div class="a-form" style="grid-template-columns:1fr;margin:10px 0">' +
+    '<input id="loginEmail" type="email" dir="ltr" autocomplete="username" value="waslkor6@gmail.com" />' +
+    '<input id="loginPass" type="password" dir="ltr" autocomplete="current-password" placeholder="كلمة المرور" />' +
+    '</div><div style="display:flex;gap:8px">' +
+    '<button class="a-btn" type="submit" id="loginBtn">دخول</button>' +
+    '<button class="a-btn ghost" type="button" data-login-cancel>إلغاء</button></div></form></div></div>';
+  document.body.appendChild(loginBox);
+  loginBox.addEventListener("click", function(e){
+    if (e.target === loginBox || e.target.closest("[data-login-cancel]")) loginBox.classList.remove("open");
+  });
+  document.getElementById("loginForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var btn = document.getElementById("loginBtn");
+    btn.disabled = true; btn.textContent = "جارٍ الدخول…";
+    fetch(SB_URL + "/auth/v1/token?grant_type=password", {
+      method: "POST", headers: sbHeaders(),
+      body: JSON.stringify({
+        email: document.getElementById("loginEmail").value.trim(),
+        password: document.getElementById("loginPass").value
+      })
+    }).then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+      .then(function(res){
+        btn.disabled = false; btn.textContent = "دخول";
+        if (!res.ok || !res.j.access_token){ toast("الإيميل أو كلمة المرور غير صحيحة"); return; }
+        saveSession(res.j);
+        document.getElementById("loginPass").value = "";
+        loginBox.classList.remove("open");
+        pullRemote(function(){ pushRemote(); });
+        admTab = "products"; editingId = null;
+        renderAdmin();
+        adm.classList.add("open");
+        setSync("ok");
+      })
+      .catch(function(){
+        btn.disabled = false; btn.textContent = "دخول";
+        toast("تعذّر الاتصال — تحقق من الإنترنت");
+      });
+  });
   function openAdmin(){
-    askModal("رمز دخول لوحة التحكم", true, "password", function(pin){
-      if (String(pin).trim() !== DB.pin){ toast("رمز غير صحيح"); return; }
-      admTab = "products"; editingId = null;
-      renderAdmin();
-      adm.classList.add("open");
+    ensureToken(function(token){
+      if (token){
+        pullRemote();
+        admTab = "products"; editingId = null;
+        renderAdmin();
+        adm.classList.add("open");
+        setSync("ok");
+      } else {
+        loginBox.classList.add("open");
+        setTimeout(function(){ document.getElementById("loginPass").focus(); }, 50);
+      }
     });
   }
   var footerFirst = document.querySelector("footer.site .footer-in > div");
