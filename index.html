@@ -869,7 +869,8 @@
   var SB_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN3aHZlbHdibGN4cnJxemNzcXh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1ODAxOTUsImV4cCI6MjExMzE1NjE5NX0.cWYr2KxP2SVgXW7N6d8ZzO2YKsBxXb-Q78beyUZQi_8";
   var SESSION_KEY = "wasl_session_v1";
   var session = null;
-  try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch(e){}
+  try { localStorage.removeItem(SESSION_KEY); } catch(e){}
+  try { session = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null"); } catch(e){}
   var lastRemoteAt = null, pushTimer = null, syncState = "idle";
   function setSync(state){
     syncState = state;
@@ -879,8 +880,8 @@
   function saveSession(s){
     session = s;
     try {
-      if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
-      else localStorage.removeItem(SESSION_KEY);
+      if (s) sessionStorage.setItem(SESSION_KEY, JSON.stringify(s));
+      else sessionStorage.removeItem(SESSION_KEY);
     } catch(e){}
   }
   function sbHeaders(token){
