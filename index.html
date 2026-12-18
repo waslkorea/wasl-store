@@ -1107,7 +1107,13 @@
       '<div class="full"><label>صورة المنتج</label><input name="img" type="file" accept="image/*" /></div>' +
       '<div class="full" style="display:flex;gap:8px;flex-wrap:wrap"><button class="a-btn" type="submit">' + (ed ? 'حفظ التعديل' : 'إضافة المنتج') + '</button>' +
       (ed ? '<button class="a-btn ghost" type="button" data-cancel-edit>إلغاء</button>' : '') + '</div></form>' +
-      '<p class="a-note">المنتجات: ' + PRODUCTS.length + ' منتجًا. التعديلات تُحفظ على هذا الجهاز/المتصفح؛ العملاء على أجهزة أخرى يرون النسخة المنشورة حتى نربط قاعدة بيانات.</p>' +
+      '<p class="a-note">المنتجات: ' + PRODUCTS.length + ' منتجًا. كل تعديل يتزامن سحابيًا ويظهر للعملاء وعلى أجهزتك.</p>' +
+      (DB.deleted.length
+        ? '<div style="margin:8px 0"><b>منتجات محذوفة:</b> ' + DB.deleted.map(function(id){
+            var orig = DEFAULT_PRODUCTS.filter(function(p){ return p.id === id; })[0];
+            return '<button class="a-btn ghost small" type="button" data-restore="' + id + '">استعادة ' + esc(orig ? orig.name : id) + '</button>';
+          }).join(' ') + '</div>'
+        : '') +
       '<div style="overflow:auto"><table class="a-table"><thead><tr><th></th><th>المنتج</th><th>السعر</th><th>المخزون</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
 
@@ -1355,6 +1361,11 @@
           if (DEFAULT_PRODUCTS.some(function(p){ return p.id === id; }) && DB.deleted.indexOf(id) === -1) DB.deleted.push(id);
           saveDB(); refreshStore(); renderAdmin(); toast("حُذف المنتج");
         });
+      }
+      else if (e.target.closest("[data-restore]")){
+        var rid = e.target.closest("[data-restore]").getAttribute("data-restore");
+        DB.deleted = DB.deleted.filter(function(x){ return x !== rid; });
+        saveDB(); refreshStore(); renderAdmin(); toast("استُعيد المنتج");
       }
       else if (delSale){
         DB.sales = DB.sales.filter(function(s){ return s.id !== delSale.getAttribute("data-del-sale"); });
