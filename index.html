@@ -1180,10 +1180,11 @@
       else if (cancel){ editingId = null; renderAdmin(); }
       else if (del){
         var id = del.getAttribute("data-del");
-        if (!confirm("حذف هذا المنتج من المتجر؟")) return;
-        DB.added = DB.added.filter(function(p){ return p.id !== id; });
-        if (DEFAULT_PRODUCTS.some(function(p){ return p.id === id; }) && DB.deleted.indexOf(id) === -1) DB.deleted.push(id);
-        saveDB(); refreshStore(); renderAdmin(); toast("حُذف المنتج");
+        askModal("حذف هذا المنتج من المتجر؟", false, null, function(){
+          DB.added = DB.added.filter(function(p){ return p.id !== id; });
+          if (DEFAULT_PRODUCTS.some(function(p){ return p.id === id; }) && DB.deleted.indexOf(id) === -1) DB.deleted.push(id);
+          saveDB(); refreshStore(); renderAdmin(); toast("حُذف المنتج");
+        });
       }
       else if (delSale){
         DB.sales = DB.sales.filter(function(s){ return s.id !== delSale.getAttribute("data-del-sale"); });
@@ -1217,13 +1218,16 @@
         a2.click(); URL.revokeObjectURL(a2.href);
       }
       else if (e.target.closest("[data-pin]")){
-        var np = prompt("اكتب رمز الدخول الجديد (4 أرقام أو أكثر):");
-        if (np && np.trim().length >= 4){ DB.pin = np.trim(); saveDB(); toast("تغيّر رمز الدخول"); }
+        askModal("رمز الدخول الجديد (4 أرقام أو أكثر)", true, "password", function(np){
+          if (np && String(np).trim().length >= 4){ DB.pin = String(np).trim(); saveDB(); toast("تغيّر رمز الدخول"); }
+          else toast("الرمز قصير — 4 أرقام على الأقل");
+        });
       }
       else if (e.target.closest("[data-reset-products]")){
-        if (!confirm("استعادة قائمة المنتجات الأصلية؟ ستُحذف المنتجات المضافة والتعديلات والمخزون، وتبقى المبيعات.")) return;
-        DB.added = []; DB.edits = {}; DB.deleted = []; DB.stock = {};
-        saveDB(); refreshStore(); renderAdmin(); toast("استُعيدت المنتجات الأصلية");
+        askModal("استعادة المنتجات الأصلية؟ ستُحذف الإضافات والتعديلات والمخزون، وتبقى المبيعات.", false, null, function(){
+          DB.added = []; DB.edits = {}; DB.deleted = []; DB.stock = {};
+          saveDB(); refreshStore(); renderAdmin(); toast("استُعيدت المنتجات الأصلية");
+        });
       }
     });
 
@@ -1266,13 +1270,48 @@
     if (e.key === "Escape"){ closeLightbox(); adm.classList.remove("open"); }
   });
 
+
+  /* custom PIN / confirm modal (native prompt is unreliable in in-app browsers) */
+  var ask = document.createElement("div");
+  ask.className = "modal-bg"; ask.id = "askModal"; ask.style.zIndex = "120";
+  ask.innerHTML = '<div class="modal-box" style="max-width:380px" role="dialog" aria-modal="true">' +
+    '<div class="m-body"><h3 id="askTitle"></h3>' +
+    '<form id="askForm"><div class="a-form" style="grid-template-columns:1fr;margin:10px 0">' +
+    '<div id="askInputWrap"><input id="askInput" autocomplete="off" /></div></div>' +
+    '<div style="display:flex;gap:8px"><button class="a-btn" type="submit" id="askOk">تأكيد</button>' +
+    '<button class="a-btn ghost" type="button" data-ask-cancel>إلغاء</button></div></form></div></div>';
+  document.body.appendChild(ask);
+  var askCallback = null;
+  function askModal(title, withInput, inputType, callback){
+    document.getElementById("askTitle").textContent = title;
+    var wrap = document.getElementById("askInputWrap");
+    var input = document.getElementById("askInput");
+    wrap.style.display = withInput ? "" : "none";
+    input.type = inputType || "text";
+    input.value = "";
+    askCallback = callback;
+    ask.classList.add("open");
+    if (withInput) setTimeout(function(){ input.focus(); }, 50);
+  }
+  function closeAsk(){ ask.classList.remove("open"); askCallback = null; }
+  document.getElementById("askForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var val = document.getElementById("askInput").value;
+    var cb = askCallback;
+    closeAsk();
+    if (cb) cb(val);
+  });
+  ask.addEventListener("click", function(e){
+    if (e.target === ask || e.target.closest("[data-ask-cancel]")) closeAsk();
+  });
+
   function openAdmin(){
-    var pin = prompt("رمز دخول لوحة التحكم:");
-    if (pin === null) return;
-    if (pin.trim() !== DB.pin){ toast("رمز غير صحيح"); return; }
-    admTab = "products"; editingId = null;
-    renderAdmin();
-    adm.classList.add("open");
+    askModal("رمز دخول لوحة التحكم", true, "password", function(pin){
+      if (String(pin).trim() !== DB.pin){ toast("رمز غير صحيح"); return; }
+      admTab = "products"; editingId = null;
+      renderAdmin();
+      adm.classList.add("open");
+    });
   }
   var footerFirst = document.querySelector("footer.site .footer-in > div");
   if (footerFirst){
