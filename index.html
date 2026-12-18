@@ -1011,12 +1011,14 @@
         '<td>' + esc(s.name) + (s.note ? '<br /><span class="a-note">' + esc(s.note) + '</span>' : '') + '</td>' +
         '<td class="num">' + s.qty + '</td><td class="num">' + s.total.toLocaleString("en-US") + '</td>' +
         '<td>' + esc(s.pay || '') + '</td>' +
-        '<td><button class="a-btn danger small" type="button" data-del-sale="' + s.id + '">حذف</button></td></tr>';
+        '<td style="white-space:nowrap"><button class="a-btn ghost small" type="button" data-invoice="' + s.id + '">فاتورة</button> ' +
+        '<button class="a-btn danger small" type="button" data-del-sale="' + s.id + '">حذف</button></td></tr>';
     }).join("");
     return '<div class="a-grid">' +
       '<div class="a-stat"><b class="num">' + sumSales(today).toLocaleString("en-US") + ' وون</b><span>مبيعات اليوم</span></div>' +
       '<div class="a-stat"><b class="num">' + today.length + '</b><span>عملية بيع اليوم</span></div>' +
       '<div class="a-stat"><b class="num">' + today.reduce(function(a, s){ return a + s.qty; }, 0) + '</b><span>قطعة مباعة اليوم</span></div></div>' +
+      '<div style="margin-bottom:12px"><button class="a-btn ghost small" type="button" data-print-today>🖨 طباعة تقرير اليوم</button></div>' +
       '<h4 style="margin:4px 0 10px">تسجيل عملية بيع</h4>' +
       '<form class="a-form" id="saleForm">' +
       '<div class="full"><label>المنتج</label><select name="product">' + opts + '</select></div>' +
@@ -1039,7 +1041,8 @@
         '<input type="number" min="0" step="1" style="width:76px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)" data-stock-set="' + p.id + '" value="' + (p.stock != null ? p.stock : '') + '" placeholder="العدد" /></td></tr>';
     }).join("");
     var low = PRODUCTS.filter(function(p){ return p.stock != null && p.stock <= 3; });
-    return '<p class="a-note">اكتب العدد المتوفر لكل منتج، أو استخدم + و−. المنتجات التي مخزونها 3 أو أقل تظهر بالأحمر، وتسجيل بيع ينقص المخزون تلقائيًا.</p>' +
+    return '<div style="margin-bottom:10px"><button class="a-btn ghost small" type="button" data-print-stock>🖨 طباعة المخزون</button></div>' +
+      '<p class="a-note">اكتب العدد المتوفر لكل منتج، أو استخدم + و−. المنتجات التي مخزونها 3 أو أقل تظهر بالأحمر، وتسجيل بيع ينقص المخزون تلقائيًا.</p>' +
       (low.length ? '<p class="a-low">تنبيه مخزون منخفض: ' + low.map(function(p){ return esc(p.name) + ' (' + p.stock + ')'; }).join('، ') + '</p>' : '') +
       '<div style="overflow:auto"><table class="a-table"><thead><tr><th>المنتج</th><th>المتبقي</th><th>تعديل</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
@@ -1074,6 +1077,7 @@
             return '<tr><td>' + esc(k) + '</td><td class="num">' + byPay[k].toLocaleString("en-US") + ' وون</td></tr>';
           }).join("") + '</tbody></table>'
         : '<p class="a-note">لا بيانات بعد.</p>') +
+      '<div style="margin:12px 0"><button class="a-btn ghost small" type="button" data-print-report>🖨 طباعة التقرير</button></div>' +
       '<h4>النسخ الاحتياطي والإعدادات</h4>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
       '<button class="a-btn ghost small" type="button" data-export>تصدير نسخة احتياطية</button>' +
@@ -1082,6 +1086,58 @@
       '<button class="a-btn ghost small" type="button" data-pin>تغيير رمز الدخول</button>' +
       '<button class="a-btn danger small" type="button" data-reset-products>استعادة المنتجات الأصلية</button></div>' +
       '<p class="a-note">بيانات لوحة التحكم محفوظة على هذا الجهاز/المتصفح فقط. صدّر نسخة احتياطية بانتظام، وللمزامنة بين الأجهزة وظهور المنتجات الجديدة للعملاء تلقائيًا نحتاج ربط قاعدة بيانات.</p>';
+  }
+
+
+  /* ----- printing: invoices & reports ----- */
+  var printArea = document.createElement("div");
+  printArea.id = "printArea";
+  document.body.appendChild(printArea);
+  var printCSS = document.createElement("style");
+  printCSS.textContent =
+    "#printArea{display:none}" +
+    "@media print{body>*{display:none!important}#printArea{display:block!important;color:#111;font-family:inherit;padding:10px}" +
+    "#printArea h2{margin:0 0 2px;font-size:22px}#printArea h3{margin:14px 0 6px}" +
+    "#printArea .p-head{text-align:center;border-bottom:2px solid #0f3d27;padding-bottom:10px;margin-bottom:14px}" +
+    "#printArea .p-head .p-store{font-size:26px;font-weight:800;color:#0f3d27}" +
+    "#printArea table{width:100%;border-collapse:collapse;font-size:14px}" +
+    "#printArea th,#printArea td{border:1px solid #bbb;padding:7px 8px;text-align:right}" +
+    "#printArea th{background:#efe7d5}" +
+    "#printArea .p-total{font-size:18px;font-weight:800;text-align:left;margin-top:12px}" +
+    "#printArea .p-foot{text-align:center;margin-top:22px;color:#444}}";
+  document.head.appendChild(printCSS);
+  function printDoc(title, inner){
+    var now = new Date();
+    printArea.innerHTML =
+      '<div class="p-head"><div class="p-store">متجر وصل</div>' +
+      '<div>تمر ورز عربي، عطور وهدايا كورية — يونسو، إنشون</div>' +
+      '<div dir="ltr">+82 10-3024-4050</div></div>' +
+      '<h2>' + esc(title) + '</h2>' +
+      '<div>التاريخ: ' + todayKey() + ' — ' + String(now.getHours()).padStart(2, "0") + ':' + String(now.getMinutes()).padStart(2, "0") + '</div>' +
+      inner +
+      '<div class="p-foot">شكرًا لتعاملكم مع متجر وصل</div>';
+    window.print();
+  }
+  function invoiceHTML(s){
+    var d = new Date(s.ts);
+    return '<div>رقم الفاتورة: ' + esc(s.id) + '</div>' +
+      '<div>وقت البيع: ' + todayKey(s.ts) + ' ' + String(d.getHours()).padStart(2, "0") + ':' + String(d.getMinutes()).padStart(2, "0") + '</div>' +
+      '<table style="margin-top:12px"><thead><tr><th>المنتج</th><th>الكمية</th><th>سعر القطعة</th><th>المبلغ</th></tr></thead><tbody>' +
+      '<tr><td>' + esc(s.name) + '</td><td>' + s.qty + '</td><td>' + s.unitPrice.toLocaleString("en-US") + ' وون</td><td>' + s.total.toLocaleString("en-US") + ' وون</td></tr>' +
+      '</tbody></table>' +
+      '<div class="p-total">المجموع: ' + s.total.toLocaleString("en-US") + ' وون</div>' +
+      '<div>طريقة الدفع: ' + esc(s.pay || "") + '</div>' +
+      (s.note ? '<div>ملاحظة: ' + esc(s.note) + '</div>' : '');
+  }
+  function salesTableHTML(list){
+    if (!list.length) return '<p>لا مبيعات مسجلة.</p>';
+    return '<table><thead><tr><th>الوقت</th><th>المنتج</th><th>الكمية</th><th>المبلغ</th><th>الدفع</th></tr></thead><tbody>' +
+      list.map(function(s){
+        var d = new Date(s.ts);
+        return '<tr><td>' + todayKey(s.ts) + ' ' + String(d.getHours()).padStart(2, "0") + ':' + String(d.getMinutes()).padStart(2, "0") + '</td>' +
+          '<td>' + esc(s.name) + '</td><td>' + s.qty + '</td><td>' + s.total.toLocaleString("en-US") + ' وون</td><td>' + esc(s.pay || "") + '</td></tr>';
+      }).join("") + '</tbody></table>' +
+      '<div class="p-total">المجموع: ' + sumSales(list).toLocaleString("en-US") + ' وون — ' + list.length + ' عملية</div>';
   }
 
   function renderAdmin(){
@@ -1195,6 +1251,34 @@
         var cur = DB.stock[sid] != null ? DB.stock[sid] : 0;
         DB.stock[sid] = Math.max(0, cur + (inc ? 1 : -1));
         saveDB(); refreshStore(); renderAdmin();
+      }
+      else if (e.target.closest("[data-invoice]")){
+        var sale = DB.sales.filter(function(x){ return x.id === e.target.closest("[data-invoice]").getAttribute("data-invoice"); })[0];
+        if (sale) printDoc("فاتورة بيع", invoiceHTML(sale));
+      }
+      else if (e.target.closest("[data-print-today]")){
+        printDoc("تقرير مبيعات اليوم", salesTableHTML(salesOn(todayKey())));
+      }
+      else if (e.target.closest("[data-print-stock]")){
+        printDoc("قائمة المخزون",
+          '<table><thead><tr><th>المنتج</th><th>القسم</th><th>السعر</th><th>المتبقي</th></tr></thead><tbody>' +
+          PRODUCTS.map(function(p){
+            return '<tr><td>' + esc(p.name) + '</td><td>' + esc(CAT_LABEL[p.cat] || "") + '</td><td>' +
+              (p.price != null ? p.price.toLocaleString("en-US") + ' وون' : '—') + '</td><td>' +
+              (p.stock != null ? p.stock : 'غير محدد') + '</td></tr>';
+          }).join("") + '</tbody></table>');
+      }
+      else if (e.target.closest("[data-print-report]")){
+        var now2 = Date.now(), day2 = 86400000;
+        var t = salesOn(todayKey());
+        var w = DB.sales.filter(function(x){ return x.ts >= now2 - 7 * day2; });
+        var m = DB.sales.filter(function(x){ return x.ts >= now2 - 30 * day2; });
+        printDoc("تقرير المبيعات",
+          '<table><tbody>' +
+          '<tr><td>اليوم</td><td>' + sumSales(t).toLocaleString("en-US") + ' وون (' + t.length + ' عملية)</td></tr>' +
+          '<tr><td>آخر 7 أيام</td><td>' + sumSales(w).toLocaleString("en-US") + ' وون (' + w.length + ' عملية)</td></tr>' +
+          '<tr><td>آخر 30 يومًا</td><td>' + sumSales(m).toLocaleString("en-US") + ' وون (' + m.length + ' عملية)</td></tr>' +
+          '</tbody></table><h3>مبيعات آخر 30 يومًا</h3>' + salesTableHTML(m));
       }
       else if (e.target.closest("[data-export]")){
         var blob = new Blob([JSON.stringify(DB, null, 2)], { type:"application/json" });
