@@ -111,11 +111,10 @@
   }
 
   /* ---------- toolbar ---------- */
-  .toolbar{
-    position:sticky;top:var(--header-h);z-index:30;padding:14px 0 10px;
-    background:color-mix(in srgb,var(--bg) 92%,transparent);
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  }
+  .toolbar{position:static;padding:14px 0 10px}
+  .cats{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .cats::-webkit-scrollbar{display:none}
+  .cat{white-space:nowrap;flex:0 0 auto}
   .search{position:relative;margin-bottom:10px}
   .search svg{position:absolute;top:50%;transform:translateY(-50%);inset-inline-start:14px;width:20px;height:20px;color:var(--muted);pointer-events:none}
   .search input{
