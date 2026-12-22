@@ -1257,7 +1257,8 @@
       '<div style="margin-bottom:12px"><button class="a-btn ghost small" type="button" data-print-today>🖨 طباعة تقرير اليوم</button></div>' +
       '<h4 style="margin:4px 0 10px">تسجيل عملية بيع</h4>' +
       '<form class="a-form" id="saleForm">' +
-      '<div class="full"><label>المنتج</label><select name="product">' + opts + '</select></div>' +
+       '<div class="full"><label>المنتج</label><select name="product"><option value="__custom__">✏️ منتج خاص / سلة كاملة (اكتب الاسم والسعر بنفسك)</option>' + opts + '</select></div>' +
+      '<div class="full"><label>اسم المنتج الخاص أو السلة (للمبيعات فقط، ما يظهر في الواجهة)</label><input name="customName" placeholder="مثال: سلة ضيافة كاملة" /></div>' +
       '<div><label>الكمية</label><input name="qty" type="number" min="1" step="1" value="1" required /></div>' +
       '<div><label>سعر القطعة بالوون (اتركه فارغًا لسعر المنتج)</label><input name="price" type="number" min="0" step="100" /></div>' +
       '<div><label>طريقة الدفع</label><select name="pay"><option>نقدًا</option><option>تحويل بنكي</option><option>بطاقة</option><option>واتساب / توصيل</option></select></div>' +
@@ -1456,8 +1457,19 @@
     if (saleForm) saleForm.addEventListener("submit", function(e){
       e.preventDefault();
       var fd = new FormData(saleForm);
-      var p = BY_ID[String(fd.get("product"))]; if (!p) return;
       var qty = Math.max(1, Number(fd.get("qty")) || 1);
+      var customName = String(fd.get("customName") || "").trim();
+      if (String(fd.get("product")) === "__custom__" || customName){
+        if (!customName){ toast("اكتب اسم المنتج الخاص أو السلة"); return; }
+        var cunit = Number(fd.get("price")) || 0;
+        if (!cunit){ toast("اكتب سعر المنتج الخاص"); return; }
+        DB.sales.push({ id:"s" + Date.now(), ts:Date.now(), productId:"custom", name:customName,
+          qty:qty, unitPrice:cunit, total:cunit * qty, pay:String(fd.get("pay")), note:String(fd.get("note")).trim() });
+        saveDB(); refreshStore(); renderAdmin();
+        toast("سُجل البيع: " + (cunit * qty).toLocaleString("en-US") + " وون");
+        return;
+      }
+      var p = BY_ID[String(fd.get("product"))]; if (!p) return;
       var unit = fd.get("price") === "" ? (p.price || 0) : Number(fd.get("price"));
       DB.sales.push({ id:"s" + Date.now(), ts:Date.now(), productId:p.id, name:p.name,
         qty:qty, unitPrice:unit, total:unit * qty, pay:String(fd.get("pay")), note:String(fd.get("note")).trim() });
