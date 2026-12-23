@@ -803,6 +803,27 @@
     body.has-cart .fab-wa{bottom:calc(162px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   }
 
+
+  /* compact homepage */
+  header.site .brand-mark{display:none!important}
+  header.site .cart-count{width:18px!important;min-width:18px!important;max-width:18px;height:18px!important;padding:0!important;border-radius:50%!important;font-size:.68rem!important;top:2px;inset-inline-end:2px}
+  .preview-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  @media(max-width:900px){.preview-grid{grid-template-columns:repeat(2,1fr);gap:10px}}
+  .preview-sec{padding:14px 0 6px}
+  .view-all-big{display:block;width:100%;margin:14px 0 4px;padding:13px;border:1.5px solid #0c3b2e;border-radius:999px;background:#fff;color:#0c3b2e;font-weight:800;font-size:1rem;min-height:50px}
+  .view-all-big:hover{background:#0c3b2e;color:#f0d99a}
+  .skin-row{display:flex;align-items:center;gap:8px}
+  .skin-label{font-weight:800;color:#0c3b2e;flex:none;font-size:.95rem}
+  .skin-row .skin-chips{flex:1;min-width:0}
+  .back-home{border:1.5px solid #0c3b2e;background:#0c3b2e;color:#f0d99a;border-radius:999px;padding:9px 18px;font-weight:800;min-height:44px}
+  .fab-wa{width:48px;height:48px}
+  .fab-wa svg{width:24px;height:24px}
+  .offers-row{grid-auto-columns:minmax(240px,78vw);scroll-snap-type:x proximity;padding-inline:2px}
+  .offer{min-width:0;overflow:hidden;scroll-snap-align:start}
+  .offer h3,.offer p,.offer .tag{overflow-wrap:break-word;white-space:normal}
+  .wholesale{padding:22px 0 8px}
+  .wholesale-box{border:2px solid #d9a441}
+  section.block{padding-top:18px;padding-bottom:10px}
 </style>
 <link rel="manifest" href="manifest.json" />
 <meta name="theme-color" content="#0f3d27" />
@@ -820,7 +841,6 @@
     <button class="head-icon" id="searchToggle" type="button" aria-label="البحث في المنتجات" aria-expanded="false" aria-controls="searchPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
     </div>
     <a class="brand" href="#top" aria-label="متجر وصل — الرئيسية">
-      <span class="brand-mark" aria-hidden="true">و</span>
       <span><b>متجر وصل</b><small>إنشون · كوريا</small></span>
     </a>
     <div class="head-group head-end">
@@ -960,24 +980,9 @@
     </div>
   </section>
 
-  <section class="stats" aria-label="مزايا متجر وصل"><div class="wrap"><div class="stats-in">
-    <div class="stat"><b class="num" id="statCount">152 منتج</b><span>في واجهة المتجر</span></div>
-    <div class="stat"><b>جملة 12 حبة+</b><span>للتمور والعطور</span></div>
-    <div class="stat"><b>طلب واتساب</b><span>نؤكد المجموع قبل الدفع</span></div>
-    <div class="stat"><b>عربي وكوري</b><span>منتجات أصلية مختارة</span></div>
-  </div></div></section>
 
 
 
-  <section class="trending" aria-label="الرائج الآن في متجر وصل"><div class="wrap"><div class="trending-box">
-    <h2>الرائج الآن 🔥</h2>
-    <div class="trend-grid">
-      <button class="trend-tile t1" type="button" data-go-cat="dates"><span class="timg"><img data-prod-img="ajwa" alt="التمور الفاخرة" loading="lazy" decoding="async" /></span><span class="tlabel">التمور الفاخرة</span></button>
-      <button class="trend-tile t2" type="button" data-go-cat="care"><span class="timg"><img data-prod-img="anua-niacinamide-serum" alt="العناية الكورية" loading="lazy" decoding="async" /></span><span class="tlabel">العناية الكورية</span></button>
-      <button class="trend-tile t3" type="button" data-go-cat="perfumes"><span class="timg"><img data-prod-img="salt-lake" alt="العطور" loading="lazy" decoding="async" /></span><span class="tlabel">العطور</span></button>
-      <button class="trend-tile t4" type="button" data-go-cat="care"><span class="timg"><img data-prod-img="biodance-collagen-mask" alt="وصل حديثًا" loading="lazy" decoding="async" /></span><span class="tlabel">وصل حديثًا</span></button>
-    </div>
-  </div></div></section>
 
   <section class="tiles" id="categories" aria-label="أقسام المتجر"><div class="wrap">
     <h2>تسوق حسب القسم</h2>
@@ -1005,16 +1010,15 @@
 
   <!-- toolbar -->
   <section class="block" id="concernSec"><div class="wrap" id="concernBox"></div></section>
-  <section class="block" id="ritualSec"><div class="wrap" id="ritualBox"></div></section>
   <div class="toolbar" id="products">
     <div class="wrap">
-      <div class="collection-head">
+      <div class="collection-head" id="collectionHead">
         <nav class="breadcrumb" id="breadcrumb" aria-label="مسار التنقل"></nav>
         <h2 id="collectionTitle">كل المنتجات</h2>
       </div>
       <div class="cats" id="cats" role="group" aria-label="أقسام المنتجات"></div>
-      <div class="skin-chips" id="skinChips" role="group" aria-label="نوع البشرة"></div>
-      <div class="shop-bar">
+      <div class="skin-row"><span class="skin-label" id="skinLabel">نوع البشرة:</span><div class="skin-chips" id="skinChips" role="group" aria-label="نوع البشرة"></div></div>
+      <div class="shop-bar" id="shopBar"><button class="back-home" id="backHome" type="button" hidden>← كل الأقسام</button>
         <span class="prod-count num" id="prodCount"></span>
         <div class="shop-tools">
           <button class="filter-btn" id="filterBtn" type="button" aria-haspopup="dialog"><span>الفلتر</span><span class="filter-badge num" id="filterBadge" hidden>0</span></button>
@@ -1032,35 +1036,9 @@
   </div>
 
   <div class="wrap" id="catalog"></div>
-
-
-  <section class="brands" aria-label="ماركات العناية الكورية"><div class="wrap">
-    <h2>ماركات كورية في المتجر</h2>
-    <div class="brand-marquee"><div class="brand-wall" id="brandWall">
-      <button class="brand-tile" type="button" data-brand="ANUA">ANUA</button>
-      <button class="brand-tile" type="button" data-brand="medicube">medicube</button>
-      <button class="brand-tile" type="button" data-brand="SKIN1004">SKIN1004</button>
-      <button class="brand-tile" type="button" data-brand="COSRX">COSRX</button>
-      <button class="brand-tile" type="button" data-brand="Beauty of Joseon">Beauty of Joseon</button>
-      <button class="brand-tile" type="button" data-brand="Dr.Althea">Dr.Althea</button>
-      <button class="brand-tile" type="button" data-brand="REJURAN">REJURAN</button>
-      <button class="brand-tile" type="button" data-brand="ROUND LAB">ROUND LAB</button>
-    </div></div>
-  </div></section>
-
-  <section class="services" aria-label="خدمات متجر وصل"><div class="wrap"><div class="services-grid">
-    <div class="service"><div class="ic-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2H2v10l9.3 9.3a1 1 0 0 0 1.4 0l8.6-8.6a1 1 0 0 0 0-1.4Z"/><circle cx="7" cy="7" r="1.6"/></svg></div>
-      <h3>أسعار جملة</h3><p>جملة خاصة للتمور والعطور عند طلب 12 حبة فأكثر.</p></div>
-    <div class="service"><div class="ic-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5Z"/></svg></div>
-      <h3>طلب واتساب</h3><p>أضف منتجاتك للسلة وأرسلها برسالة جاهزة، ونؤكد المجموع قبل الدفع.</p></div>
-    <div class="service"><div class="ic-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 1 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg></div>
-      <h3>زورونا في المحل</h3><p>عمارة المسجد الباكستاني، الدور الثاني قدام المصلى، إنشون.</p></div>
-  </div></div></section>
-
-
   <section class="wholesale" id="wholesale" aria-label="قسم الجملة للتجار"><div class="wrap">
     <div class="wholesale-box">
-      <h2>قسم الجملة للتجار</h2>
+      <h2>الطلب بالجملة للتجار</h2>
       <p class="w-sub">أسعار جملة خاصة عند طلب 12 حبة فأكثر من الصنف.</p>
       <div class="w-grid">
         <div class="w-card"><h3>التمور · 12 حبة+</h3>
@@ -1083,6 +1061,13 @@
       <a class="btn btn-wa" href="https://wa.me/821030244050?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1%20%D8%A7%D9%84%D8%AC%D9%85%D9%84%D8%A9%20%D9%81%D9%8A%20%D9%85%D8%AA%D8%AC%D8%B1%20%D9%88%D8%B5%D9%84" target="_blank" rel="noopener">استفسر عن الجملة بالواتساب</a>
     </div>
   </div></section>
+  <section class="block" id="ritualSec"><div class="wrap" id="ritualBox"></div></section>
+
+
+
+
+
+
 
   <section class="block" id="whySec"><div class="wrap" id="whyBox"></div></section>
 
@@ -1815,13 +1800,22 @@
     var rails = state.cat === "all" && !norm(state.query) && !state.concern && !state.skin && !state.onlyBest &&
       state.priceMin == null && state.priceMax == null && state.sort === "featured";
     var html = "";
-    CATS.slice(1).forEach(function(c){
-      var items = sortItems(visible.filter(function(p){ return p.cat === c.id; }));
+    var ch = document.getElementById("collectionHead"); if (ch) ch.style.display = rails ? "none" : "";
+    var sb = document.getElementById("shopBar"); if (sb) sb.style.display = rails ? "none" : "";
+    var backBtn = document.getElementById("backHome");
+    if (backBtn){ backBtn.hidden = rails; backBtn.textContent = t('← كل الأقسام','← All categories'); }
+    var skinLbl = document.getElementById("skinLabel");
+    if (skinLbl) skinLbl.textContent = t('نوع البشرة:','Skin type:');
+    var order = rails ? ["care","dates","food","perfumes","ginseng"] : CATS.slice(1).map(function(c){ return c.id; });
+    order.forEach(function(cid){
+      var items = sortItems(visible.filter(function(p){ return p.cat === cid; }));
       if (!items.length) return;
-      html += '<section class="block"><div class="sec-head"><h2>' + esc(catLabel(c.id)) + '</h2>' +
-        '<span class="count num">' + items.length + t(' منتج',' products') + '</span>' +
-        (rails ? '<button class="view-all" type="button" data-all-cat="' + c.id + '">' + t('عرض الكل ←','View all →') + '</button>' : '') +
-        '</div><div class="' + (rails ? 'rail' : 'grid') + '">' + items.map(cardHTML).join("") + '</div></section>';
+      var shown = rails ? items.slice(0,4) : items;
+      html += '<section class="block preview-sec"><div class="sec-head"><h2>' + esc(catLabel(cid)) + '</h2>' +
+        '<span class="count num">' + items.length + t(' منتج',' products') + '</span></div>' +
+        '<div class="' + (rails ? 'preview-grid' : 'grid') + '">' + shown.map(cardHTML).join("") + '</div>' +
+        (rails && items.length > 4 ? '<button class="view-all-big" type="button" data-all-cat="' + cid + '">' + t('عرض الكل','View all') + ' · ' + esc(catLabel(cid)) + ' (' + items.length + ')</button>' : '') +
+        '</section>';
     });
     catalogEl.innerHTML = html;
     Array.prototype.forEach.call(catalogEl.querySelectorAll("[data-add]"), function(btn){
@@ -1839,6 +1833,18 @@
     render();
   });
 
+  var backHomeBtn = document.getElementById("backHome");
+  if (backHomeBtn) backHomeBtn.addEventListener("click", function(){
+    state.cat = "all"; state.query = ""; state.concern = null; state.skin = null;
+    state.onlyBest = false; state.priceMin = null; state.priceMax = null; state.sort = "featured";
+    var si = document.getElementById("searchInput"); if (si) si.value = "";
+    Array.prototype.forEach.call(catsEl.children, function(x){
+      x.setAttribute("aria-pressed", x.getAttribute("data-cat") === "all" ? "true" : "false");
+    });
+    if (typeof syncConcernChips === "function") syncConcernChips();
+    render();
+    document.getElementById("products").scrollIntoView({ behavior:"smooth" });
+  });
   function selectCat(id, scroll){
     var btn = document.querySelector('#cats [data-cat="' + id + '"]');
     if (btn) btn.click();
@@ -3448,7 +3454,7 @@
     "جملة خاصة للتمور والعطور عند طلب 12 حبة فأكثر.":"Special wholesale for dates & perfumes on orders of 12+ pieces.",
     "أضف منتجاتك للسلة وأرسلها برسالة جاهزة، ونؤكد المجموع قبل الدفع.":"Add products to your cart and send a ready message; we confirm the total before payment.",
     "زورونا في المحل":"Visit our store","عمارة المسجد الباكستاني، الدور الثاني قدام المصلى، إنشون.":"Pakistani Mosque Building, 2nd floor facing the prayer hall, Incheon.",
-    "قسم الجملة للتجار":"Wholesale for traders","أسعار جملة خاصة عند طلب 12 حبة فأكثر من الصنف.":"Special wholesale prices when ordering 12+ pieces of an item.",
+    "الطلب بالجملة للتجار":"Wholesale orders for traders","قسم الجملة للتجار":"Wholesale for traders","أسعار جملة خاصة عند طلب 12 حبة فأكثر من الصنف.":"Special wholesale prices when ordering 12+ pieces of an item.",
     "التمور · 12 حبة+":"Dates · 12+ pieces","تمر خلاص 1 كيلو":"Khalas dates 1kg",
     "تمر عجوة المدينة 500غ":"Madinah Ajwa dates 500g","تمر مجدول وسط 500غ":"Medium Medjool dates 500g",
     "تمر مجدول صغير 500غ":"Small Medjool dates 500g","العطور · 12 حبة+":"Perfumes · 12+ pieces",
@@ -3504,7 +3510,7 @@
     "أقسام المتجر":"Store categories","عروض متجر وصل":"Wasl Store offers","أقسام المنتجات":"Product categories",
     "ماركات العناية الكورية":"Korean skincare brands","خدمات متجر وصل":"Wasl Store services",
     "التنقل السريع":"Quick navigation","إغلاق السلة":"Close cart","اسمك":"Your name",
-    "المدينة والحي والعنوان":"City, district and address","قسم الجملة للتجار":"Wholesale for traders",
+    "المدينة والحي والعنوان":"City, district and address","الطلب بالجملة للتجار":"Wholesale orders for traders","قسم الجملة للتجار":"Wholesale for traders",
     "العملة / Currency":"Currency","اطلب بالواتساب":"Order on WhatsApp","سلة التسوق":"Shopping cart",
     "أمبولة ريوجوران في متجر وصل":"REJURAN ampoule at Wasl Store","التمور الفاخرة":"Luxury dates",
     "التمور في متجر وصل":"Dates at Wasl Store","الجينسنغ والهدايا في متجر وصل":"Ginseng & gifts at Wasl Store",
