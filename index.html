@@ -976,6 +976,55 @@
     .tiles,.offers,.trending,.brands,.services,.wholesale{padding-top:40px}
     .grid,.preview-grid{gap:14px}
   }
+
+  /* ===== heavy luxurious motion: slow, weighted, inertia-like (no bounce) ===== */
+  :root{--heavy:cubic-bezier(0.16,1,0.3,1);--ease:cubic-bezier(0.16,1,0.3,1)}
+  html{scroll-behavior:smooth}
+  /* reveal: 950ms weighted rise, stagger via inline animation-delay (90ms steps) */
+  .reveal{opacity:0;transform:translateY(28px);transition:none}
+  .reveal.in{opacity:1;transform:none;animation:heavyReveal 950ms var(--heavy) backwards}
+  @keyframes heavyReveal{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+  /* cards: slow lift + slower image zoom */
+  .card,.tile-cat,.trend-tile,.brand-tile,.offer,.ritual-card,.why-card{transition:transform 500ms var(--heavy),box-shadow 500ms var(--heavy),border-color 500ms var(--heavy)}
+  .card:hover,.tile-cat:hover,.trend-tile:hover,.brand-tile:hover{transform:translateY(-4px)}
+  .card .ph img,.tile-cat img{transition:opacity 700ms var(--heavy),transform 900ms var(--heavy)}
+  .card:hover .ph img{transform:scale(1.04)}
+  /* modal + drawer + filter sheet: heavy slide */
+  .modal-bg{transition:opacity 450ms var(--heavy)}
+  .modal-box{transform:translateY(36px);transition:transform 550ms var(--heavy),opacity 450ms var(--heavy)}
+  .modal-bg.open .modal-box{transform:none}
+  .menu-drawer,.filter-sheet,.drawer{transition:transform 520ms var(--heavy)}
+  .menu-overlay,.filter-overlay,#overlay{transition:opacity 450ms var(--heavy)}
+  .search-panel{transition:max-height 520ms var(--heavy),opacity 450ms var(--heavy)}
+  .toast{transition:transform 520ms var(--heavy),opacity 450ms var(--heavy),bottom 520ms var(--heavy)}
+  /* product tabs */
+  .m-panel.on{animation:heavyFade 400ms var(--heavy)}
+  @keyframes heavyFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .m-tabs button{transition:background 400ms var(--heavy),color 400ms var(--heavy),border-color 400ms var(--heavy)}
+  /* hero: slow crossfade-weight slide */
+  .carousel-track{transition:transform 1200ms var(--heavy)}
+  .carousel-dots button{transition:width 450ms var(--heavy),background 450ms var(--heavy)}
+  .carousel-arrow{transition:background 450ms var(--heavy),color 450ms var(--heavy),transform 450ms var(--heavy)}
+  /* buttons: fill sweeps in slowly, press is a gentle settle */
+  button,.btn,.add-btn,.ask-btn,.add-btn.outline,.ask-btn.outline,.view-all-big,.fab-add,.share-btn{transition:background 450ms var(--heavy),color 450ms var(--heavy),border-color 450ms var(--heavy),box-shadow 450ms var(--heavy),transform 450ms var(--heavy)}
+  button:active,.btn:active{transform:scale(.98)}
+  /* chips + filters */
+  .cat,.skin-chip,.concern-chip,.price-presets button{transition:background 400ms var(--heavy),color 400ms var(--heavy),border-color 400ms var(--heavy),box-shadow 400ms var(--heavy),transform 400ms var(--heavy)}
+  .switch .track,.switch .track::after{transition:background 400ms var(--heavy),transform 400ms var(--heavy)}
+  /* header shrink */
+  header.site{transition:box-shadow 450ms var(--heavy)}
+  header.site .header-in{transition:height 450ms var(--heavy),padding 450ms var(--heavy)}
+  header.site .brand-mark{transition:width 450ms var(--heavy),height 450ms var(--heavy),font-size 450ms var(--heavy)}
+  .tabbar a,.tabbar button{transition:color 400ms var(--heavy)}
+  .video-facade .v-play span{transition:transform 500ms var(--heavy)}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0ms!important}
+    .reveal,.reveal.in{opacity:1;transform:none;animation:none}
+    .card:hover,.tile-cat:hover,.trend-tile:hover,.brand-tile:hover{transform:none}
+    .card:hover .ph img{transform:none}
+    .modal-box{transform:none;opacity:1}
+  }
 </style>
 <link rel="manifest" href="manifest.json" />
 <meta name="theme-color" content="#0f3d27" />
@@ -2329,7 +2378,7 @@
     var io = new IntersectionObserver(function(entries){
       entries.forEach(function(en){ if (en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); } });
     }, {threshold:.12});
-    Array.prototype.forEach.call(els, function(el){ el.classList.add("reveal"); io.observe(el); });
+    Array.prototype.forEach.call(els, function(el, i){ el.classList.add("reveal"); el.style.animationDelay = ((i % 8) * 90) + "ms"; io.observe(el); });
   })();
 
 
@@ -3854,7 +3903,7 @@
     Array.prototype.forEach.call(els, function(el, i){
       if (el.classList.contains("in")) return;
       el.classList.add("reveal");
-      el.style.transitionDelay = ((i % 8) * 55) + "ms";
+      el.style.animationDelay = ((i % 8) * 90) + "ms";
       luxIO.observe(el);
     });
   }
