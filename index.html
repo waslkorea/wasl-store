@@ -534,7 +534,7 @@
     .trending-box{padding:20px 16px}
   }
   @media (prefers-reduced-motion:reduce){
-    .carousel-track{transition:none}
+    .carousel-track{transition:transform .65s cubic-bezier(.22,.8,.3,1)!important}
     .shimmer,.brand-wall,.fab-wa{animation:none}
     .reveal{opacity:1;transform:none;transition:none}
     .card .ph img{transition:none}
@@ -1193,9 +1193,9 @@
   (function(){
     var track = document.getElementById("carouselTrack");
     if (!track) return;
-    var slides = track.children.length, idx = 0, timer = null;
+    var slides = track.children.length, idx = 0, timer = null, touching = false;
     var dotsBox = document.getElementById("carouselDots");
-    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var DELAY = 3000;
     for (var i = 0; i < slides; i++){
       var d = document.createElement("button");
       d.type = "button"; d.setAttribute("aria-label", "الشريحة " + (i + 1));
@@ -1207,22 +1207,86 @@
       track.style.transform = "translateX(" + (idx * 100) + "%)";
       Array.prototype.forEach.call(dotsBox.children, function(d, i){ d.classList.toggle("on", i === idx); });
     }
+    function stop(){ if (timer){ clearTimeout(timer); timer = null; } }
     function restart(){
-      if (timer) clearInterval(timer);
-      if (!reduced) timer = setInterval(function(){ go(idx + 1); }, 5000);
+      stop();
+      if (touching || document.hidden) return;
+      timer = setTimeout(function(){ go(idx + 1); restart(); }, DELAY);
     }
     document.getElementById("carNext").addEventListener("click", function(){ go(idx + 1); restart(); });
     document.getElementById("carPrev").addEventListener("click", function(){ go(idx - 1); restart(); });
     var car = document.getElementById("heroCarousel"), sx = null;
-    car.addEventListener("touchstart", function(e){ sx = e.touches[0].clientX; }, {passive:true});
+    car.addEventListener("touchstart", function(e){ touching = true; stop(); sx = e.touches[0].clientX; }, {passive:true});
     car.addEventListener("touchend", function(e){
-      if (sx == null) return;
-      var dx = e.changedTouches[0].clientX - sx; sx = null;
-      if (Math.abs(dx) > 45){ go(idx + (dx > 0 ? 1 : -1)); restart(); }
+      touching = false;
+      if (sx != null){
+        var dx = e.changedTouches[0].clientX - sx; sx = null;
+        if (Math.abs(dx) > 45) go(idx + (dx > 0 ? 1 : -1));
+      }
+      restart();
     }, {passive:true});
-    car.addEventListener("mouseenter", function(){ if (timer) clearInterval(timer); });
-    car.addEventListener("mouseleave", restart);
+    car.addEventListener("touchcancel", function(){ touching = false; sx = null; restart(); }, {passive:true});
+    /* hover-pause only on real mouse devices; on touch screens a tap fires
+       mouseenter with no matching mouseleave, which used to kill autoplay */
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches){
+      car.addEventListener("mouseenter", stop);
+      car.addEventListener("mouseleave", restart);
+    }
+    document.addEventListener("visibilitychange", restart);
+    window.addEventListener("pageshow", restart);
     go(0); restart();
+  })();
+  /* gentle auto-scroll for product rails + offers rail */
+  (function(){
+    var bound = [];
+    function bind(el){
+      if (el.dataset.autoScroll) return;
+      el.dataset.autoScroll = "1";
+      var st = { el: el, pauseUntil: 0, tick: bound.length % 3 };
+      function hold(ms){ st.pauseUntil = Date.now() + ms; }
+      el.addEventListener("pointerdown", function(){ hold(6000); }, {passive:true});
+      el.addEventListener("touchstart", function(){ hold(6000); }, {passive:true});
+      el.addEventListener("touchend", function(){ hold(4000); }, {passive:true});
+      el.addEventListener("wheel", function(){ hold(4000); }, {passive:true});
+      if (window.matchMedia("(hover: hover) and (pointer: fine)").matches){
+        el.addEventListener("mouseenter", function(){ st.hover = true; });
+        el.addEventListener("mouseleave", function(){ st.hover = false; hold(1500); });
+      }
+      bound.push(st);
+    }
+    function scan(){
+      Array.prototype.forEach.call(document.querySelectorAll(".rail,.offers-row"), bind);
+      bound = bound.filter(function(st){ return document.body.contains(st.el); });
+    }
+    scan();
+    if ("MutationObserver" in window){
+      var moTimer = null;
+      new MutationObserver(function(){
+        clearTimeout(moTimer); moTimer = setTimeout(scan, 300);
+      }).observe(document.body, {childList:true, subtree:true});
+    }
+    setInterval(function(){
+      if (document.hidden) return;
+      var now = Date.now();
+      bound.forEach(function(st){
+        st.tick++;
+        if (st.tick % 3 !== 0) return; /* stagger rails */
+        var el = st.el;
+        if (st.hover || now < st.pauseUntil) return;
+        var max = el.scrollWidth - el.clientWidth;
+        if (max < 40) return;
+        var r = el.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight) return; /* only when visible */
+        var pos = Math.abs(el.scrollLeft);
+        if (pos >= max - 12){
+          el.scrollTo({left: 0, behavior: "smooth"});
+        } else {
+          var card = el.firstElementChild;
+          var step = card ? card.getBoundingClientRect().width + 16 : 240;
+          el.scrollBy({left: -step, behavior: "smooth"}); /* RTL: content extends left */
+        }
+      });
+    }, 1200);
   })();
   (function(){
     var wall = document.getElementById("brandWall");
