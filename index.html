@@ -1115,12 +1115,9 @@
   html.motion-none .card:hover,html.motion-none .tile-cat:hover{transform:none}
   html.motion-none .card:hover .ph img,html.motion-none .tile-cat:hover img{transform:none}
 
-  .motion-fab{position:fixed;inset-inline-start:16px;bottom:20px;z-index:46;display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border:1px solid rgba(201,162,39,.55);border-radius:999px;background:rgba(250,246,236,.94);color:var(--green);font-weight:800;font-size:.92rem;box-shadow:0 8px 24px rgba(7,39,29,.14);backdrop-filter:blur(6px)}
-  .motion-fab .motion-dot{width:8px;height:8px;border-radius:50%;background:var(--gold-2)}
-  body.has-cart .motion-fab{bottom:96px}
-  .motion-panel{position:fixed;inset-inline-start:16px;bottom:76px;z-index:82;width:min(344px,calc(100vw - 32px));max-height:calc(100dvh - 110px);overflow:auto;padding:22px;background:#fffdf7;border:1px solid rgba(201,162,39,.45);border-radius:24px;box-shadow:0 24px 60px rgba(7,39,29,.22);opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity calc(var(--motion-dur)*.474) var(--heavy),transform calc(var(--motion-dur)*.547) var(--heavy),visibility 0s linear calc(var(--motion-dur)*.547)}
-  .motion-panel.open{opacity:1;visibility:visible;transform:none;transition-delay:0s}
-  body.has-cart .motion-panel{bottom:152px}
+  .motion-panel{position:fixed;top:0;bottom:0;inset-inline-start:0;z-index:82;width:min(360px,88vw);height:100dvh;max-height:none;overflow:auto;padding:22px;background:#fffdf7;border-inline-end:1px solid rgba(201,162,39,.45);box-shadow:0 24px 60px rgba(7,39,29,.28);opacity:0;visibility:hidden;transform:translateX(105%);transition:opacity calc(var(--motion-dur)*.474) var(--heavy),transform calc(var(--motion-dur)*.547) var(--heavy),visibility 0s linear calc(var(--motion-dur)*.547)}
+  [dir="ltr"] .motion-panel{transform:translateX(-105%)}
+  .motion-panel.open{opacity:1;visibility:visible;transform:translateX(0);transition-delay:0s}
   .motion-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
   .motion-head h2{margin:0;font-family:var(--serif);font-size:1.45rem;color:var(--green)}
   .motion-sub{margin:0 0 16px;color:var(--muted);line-height:1.7;font-size:.92rem}
@@ -1137,10 +1134,6 @@
   .motion-reset{padding:12px;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--green);font-weight:800}
   .motion-open-drawer{width:100%;margin-top:10px;padding:12px;border:1px solid rgba(201,162,39,.55);border-radius:14px;background:#faf6ec;color:var(--green);font-weight:800}
   @media (max-width:760px){
-    .motion-fab{bottom:calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-    body.has-cart .motion-fab{bottom:calc(162px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-    .motion-panel{bottom:calc(142px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-    body.has-cart .motion-panel{bottom:calc(218px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   }
 </style>
 <link rel="manifest" href="manifest.json" />
@@ -1206,7 +1199,7 @@
         <button class="lang-btn" id="langToggle" type="button" aria-label="English / عربي">EN</button>
       </label>
     </div>
-    <button class="motion-open-drawer" id="motionOpenDrawer" type="button"><span data-motion-text="open">الحركة</span></button>
+    <button class="motion-open-drawer" id="motionOpenDrawer" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="motionPanel"><span data-motion-text="open">الحركة</span></button>
     <a class="menu-wa" href="https://wa.me/821030244050" target="_blank" rel="noopener"><span>تواصل بالواتساب</span><span class="num" dir="ltr">+82 10-3024-4050</span></a>
     <p class="menu-loc">عمارة المسجد الباكستاني · الدور الثاني · يونسو، إنشون</p>
   </div>
@@ -1512,7 +1505,6 @@
 </a>
 
 
-<button class="motion-fab" id="motionFab" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="motionPanel"><span class="motion-dot" aria-hidden="true"></span><span data-motion-text="open">الحركة</span></button>
 <section class="motion-panel" id="motionPanel" role="dialog" aria-modal="false" aria-labelledby="motionTitle" aria-hidden="true">
   <div class="motion-head">
     <h2 id="motionTitle" data-motion-text="title">لوحة التحكم بالحركة</h2>
@@ -4214,16 +4206,12 @@
     });
   }
   function setMotionPanel(open){
-    var panel = document.getElementById("motionPanel"), fab = document.getElementById("motionFab");
+    var panel = document.getElementById("motionPanel"), fab = document.getElementById("motionOpenDrawer");
     if (!panel) return;
     panel.classList.toggle("open", !!open);
     panel.setAttribute("aria-hidden", open ? "false" : "true");
     if (fab) fab.setAttribute("aria-expanded", open ? "true" : "false");
   }
-  var motionFab = document.getElementById("motionFab");
-  if (motionFab) motionFab.addEventListener("click", function(){
-    setMotionPanel(!document.getElementById("motionPanel").classList.contains("open"));
-  });
   var motionClose = document.getElementById("motionClose");
   if (motionClose) motionClose.addEventListener("click", function(){ setMotionPanel(false); });
   var motionOpenDrawer = document.getElementById("motionOpenDrawer");
@@ -4249,7 +4237,7 @@
   document.addEventListener("click", function(e){
     var panel = document.getElementById("motionPanel");
     if (!panel || !panel.classList.contains("open")) return;
-    if (e.target.closest && (e.target.closest("#motionPanel") || e.target.closest("#motionFab") || e.target.closest("#motionOpenDrawer"))) return;
+    if (e.target.closest && (e.target.closest("#motionPanel") || e.target.closest("#motionOpenDrawer"))) return;
     setMotionPanel(false);
   });
   applyMotion(false);
