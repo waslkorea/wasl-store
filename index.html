@@ -2178,8 +2178,25 @@
     var skinLbl = document.getElementById("skinLabel");
     if (skinLbl) skinLbl.textContent = t('نوع البشرة:','Skin type:');
     var order = rails ? ["care","dates","food","perfumes","ginseng"] : CATS.slice(1).map(function(c){ return c.id; });
+    var FEATURED = {
+      care: ["medicube-pdrn-serum","boj-relief-sun","anua-niacinamide-serum","skin1004-centella-ampoule"],
+      dates: ["ajwa","khalas","medjool-mid","medjool-small"],
+      food: ["rice-zaiqa-1","rice-sella","foul-kasih","tahini"],
+      perfumes: ["miss-viviane","salt-lake","tres-belle","dc4u"],
+      ginseng: ["ginseng-gold","ginseng-orig","collagen","ginseng-sticks"]
+    };
     order.forEach(function(cid){
       var items = sortItems(visible.filter(function(p){ return p.cat === cid; }));
+      if (rails && FEATURED[cid]){
+        var pin = FEATURED[cid];
+        items = items.slice().sort(function(a,b){
+          var ia = pin.indexOf(a.id), ib = pin.indexOf(b.id);
+          if (ia !== -1 && ib !== -1) return ia - ib;
+          if (ia !== -1) return -1;
+          if (ib !== -1) return 1;
+          return 0;
+        });
+      }
       if (!items.length) return;
       var shown = rails ? items.slice(0,4) : items;
       html += '<section class="block preview-sec"><div class="sec-head"><h2>' + esc(catLabel(cid)) + '</h2>' +
