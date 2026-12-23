@@ -1045,6 +1045,33 @@
     .help-scene{aspect-ratio:16/11}
     .tile-cat img{aspect-ratio:1/1}
   }
+
+  /* ===== Noore card imagery: close product, seamless beige ===== */
+  .card{overflow:hidden;background:#fffdf8}
+  .card .ph-wrap{background:#faf6eb}
+  .card .ph{position:relative;aspect-ratio:1/1.05;padding:8px;overflow:hidden;background:#faf6eb;animation:none}
+  .card .ph img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;mix-blend-mode:normal;transform:scale(1.10);transform-origin:center}
+  .card:hover .ph img{transform:scale(1.14)}
+  .card .ph::after{content:"";position:absolute;left:22%;right:22%;bottom:7%;height:16px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(74,58,32,.20),rgba(74,58,32,0) 68%);pointer-events:none}
+  .card .ph.tile{display:grid;place-items:center;background:#faf6eb}
+  .card .body{padding:15px 16px 16px;gap:3px;text-align:start}
+  .card-brand{display:block;text-align:start;font-size:.72rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#73776f;line-height:1.5}
+  .card .best-note{display:block;text-align:start;font-size:.68rem;font-weight:700;letter-spacing:.04em;color:#9a7b3f;line-height:1.5}
+  .card h3{min-height:3.1em;font-size:.98rem;line-height:1.55;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card .price{font-size:1.18rem;font-weight:800;color:var(--green)}
+  .card .add-btn.outline,.card .ask-btn.outline{border:1.5px solid var(--green);border-radius:10px;background:transparent;color:var(--green);font-weight:800}
+  .card .add-btn.outline:hover,.card .add-btn.outline:active,.card .ask-btn.outline:hover{background:var(--green);color:#faf6ec}
+  /* routine / ritual thumbs: same seamless close crop */
+  .r-step img{width:68px;height:72px;object-fit:cover;object-position:center;background:#faf6eb;border-radius:14px;mix-blend-mode:normal}
+  .routine-item img{width:64px;height:68px;object-fit:cover;object-position:center;background:#faf6eb;border-radius:12px;mix-blend-mode:normal}
+  @media (max-width:640px){
+    .card .ph{padding:8px}
+    .card .body{padding:13px 14px 14px}
+    .card h3{font-size:.94rem}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .card .ph img,.card:hover .ph img{transform:scale(1.10)}
+  }
 </style>
 <link rel="manifest" href="manifest.json" />
 <meta name="theme-color" content="#0f3d27" />
@@ -1959,11 +1986,10 @@
       var msg = encodeURIComponent(LANG === "en" ? "Hello, I'd like to ask about the price of " + prodName(p) + " at Wasl Store." : "السلام عليكم، أستفسر عن سعر " + p.name + " في متجر وصل.");
       action = '<a class="ask-btn outline" href="' + WA + '?text=' + msg + '" target="_blank" rel="noopener">' + t('اسأل عن السعر','Ask price') + '</a>';
     }
-    var share = '<button class="share-btn" type="button" data-share="' + p.id + '" aria-label="' + esc(t('مشاركة ','Share ') + prodName(p)) + '">↗</button>';
-    var best = isBest(p) ? '<span class="best-overlay">⭐ ' + t('الأكثر مبيعًا','Best seller') + '</span>' : '';
-    return '<article class="card" data-view="' + p.id + '"><div class="ph-wrap">' + media + share + best + '</div>' +
+    var best = isBest(p) ? '<span class="best-note">' + t('الأكثر مبيعًا','Best seller') + '</span>' : '';
+    return '<article class="card" data-view="' + p.id + '"><div class="ph-wrap">' + media + '</div>' +
       '<div class="body">' +
-        '<span class="card-brand">' + esc(brandOf(p)) + '</span>' +
+        '<span class="card-brand">' + esc(brandOf(p)) + '</span>' + best +
         '<h3>' + esc(prodName(p)) + '</h3>' +
         sizeHTML(p, "size") +
         ((p.cat === "dates" || p.cat === "perfumes") ? '<span class="wholesale-note">' + t('جملة 12 حبة+','Wholesale 12+') + '</span>' : '') +
