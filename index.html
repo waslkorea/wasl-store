@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="light" />
 <meta name="description" content="متجر وصل في إنشون، كوريا: تمر ورز عربي، عطور وهدايا كورية. اطلب بالواتساب، والتوصيل داخل كوريا بـ5,000 وون." />
 <link rel="icon" href="data:," />
 <title>متجر وصل | تمر ورز وعطور في إنشون، كوريا</title>
@@ -330,6 +330,143 @@
     .price{text-align:center}
     .brand small{display:none}
   }
+
+  /* ===== Tradeling-inspired premium marketplace redesign (Wasl identity) ===== */
+  :root{--bg:#f7f3ea;--surface:#fff;--surface-2:#f3ecdc;--ink:#1d241e;--muted:#6d7268;--line:#e8ddc4;
+    --green:#0c3b2e;--green-2:#14532d;--green-soft:#e3efe4;--gold:#b8860b;--gold-2:#d9a441;--gold-soft:#f6ead0;
+    --shadow:0 12px 34px rgba(12,59,46,.10);--radius:16px}
+  @media (prefers-color-scheme:dark){:root{--bg:#f7f3ea;--surface:#fff;--surface-2:#f3ecdc;--ink:#1d241e;--muted:#6d7268;--line:#e8ddc4;--green:#0c3b2e;--green-2:#14532d;--green-soft:#e3efe4;--gold:#b8860b;--gold-soft:#f6ead0;--shadow:0 12px 34px rgba(12,59,46,.10)}}
+  body{background:linear-gradient(180deg,#fbf7ee,#f7f3ea 320px)}
+  .wrap{max-width:1240px;padding:0 20px}
+  .strip{background:#06231a;color:#e9d9a8;font-size:.8rem;padding:6px 12px;border-bottom:2px solid var(--gold-2);display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
+  .strip a{color:#fff;text-decoration:none}
+  header.site{height:auto;background:linear-gradient(90deg,#07271d,#0c3b2e 55%,#0a4a38);border-bottom:3px solid var(--gold-2);box-shadow:0 8px 24px rgba(7,39,29,.25)}
+  .header-in{gap:18px;padding:14px 20px;flex-wrap:wrap}
+  .brand{color:#fff}.brand b{font-size:1.35rem}.brand small{color:#cfe3d4}
+  .brand-mark{width:48px;height:48px;border-radius:14px;background:linear-gradient(145deg,#e8c877,#b8860b);color:#07271d;font-size:1.45rem;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+  nav.main{display:none}
+  .head-search{flex:1 1 340px;display:flex;background:#fff;border-radius:999px;padding:4px;box-shadow:0 4px 16px rgba(0,0,0,.18);min-width:240px}
+  .head-search input{flex:1;border:0;outline:0;background:transparent;font:inherit;padding:9px 18px;color:var(--ink);min-width:0}
+  .head-search button{border:0;border-radius:999px;background:linear-gradient(145deg,#e0aa3e,#c07f12);color:#fff;font-weight:800;padding:10px 30px;min-height:44px}
+  .head-search button:hover{filter:brightness(1.07)}
+  .header-actions{margin-inline-start:0}
+  .header-actions .btn{border-radius:999px;min-height:48px}
+  .header-actions .cart-btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.35);color:#fff}
+  .cart-count{background:var(--gold-2);color:#07271d;border-color:#0c3b2e}
+  .hero{padding:24px 0 8px}
+  .hero-grid{background:linear-gradient(135deg,#fffaf0 0%,#e9f2e2 52%,#f3e3ba 100%);border:1px solid #e6d9b8;border-radius:30px;padding:38px;box-shadow:var(--shadow);gap:36px}
+  .eyebrow{display:inline-block;background:#0c3b2e;color:#f0d99a;border-radius:999px;padding:5px 16px;font-weight:800;font-size:.86rem;margin-bottom:14px}
+  .hero h1{color:#0c3b2e}.hero h1 .accent{color:#a8740a}
+  .hero p.lead{color:#4c5a4e}
+  .hero-ctas .btn{border-radius:999px;padding:14px 30px}
+  .btn-green{background:#0c3b2e}.btn-green:hover{background:#14532d}
+  .trust>span{background:rgba(255,255,255,.82);border-color:#e0d2ab}
+  .trust svg{color:#128c4a}
+  .hero-photo img{border-radius:24px;border:4px solid rgba(255,255,255,.75)}
+  .stats{padding:18px 0 4px}
+  .stats-in{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 26px rgba(12,59,46,.07);display:grid;grid-template-columns:repeat(4,1fr);padding:20px 8px}
+  .stat{text-align:center;padding:2px 14px}
+  .stat+.stat{border-inline-start:2px solid var(--gold-soft)}
+  .stat b{display:block;font-size:1.28rem;color:#0c3b2e;font-weight:800}
+  .stat span{color:var(--muted);font-weight:700;font-size:.92rem}
+  .tiles{padding:26px 0 2px}
+  .tiles h2,.brands h2{font-size:1.5rem;font-weight:800;margin:0 0 16px;color:#0c3b2e}
+  .tiles-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+  .tile-cat{border:1px solid var(--line);border-radius:20px;padding:14px 10px 16px;text-align:center;font-weight:800;color:#0c3b2e;transition:transform .15s,box-shadow .15s;background:#fdf6e3}
+  .tile-cat:nth-child(2){background:#eef5e6}.tile-cat:nth-child(3){background:#f7ecd9}.tile-cat:nth-child(4){background:#e9f2ec}.tile-cat:nth-child(5){background:#f3ecdc}
+  .tile-cat:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+  .tile-cat[aria-pressed="true"]{outline:2.5px solid var(--gold-2);outline-offset:2px}
+  .tile-cat img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:14px;margin-bottom:10px;background:#fff}
+  .offers{padding:28px 0 2px}
+  .offer{border-radius:20px;background:linear-gradient(150deg,#fff,#f6ead0);box-shadow:0 6px 18px rgba(12,59,46,.06)}
+  .offer .tag{background:#0c3b2e}
+  .toolbar{padding:22px 0 6px}
+  .toolbar .search{display:none}
+  .cats{gap:10px;padding-bottom:8px}
+  .cat{background:#fff;border-color:#e0d2ab;border-radius:999px;padding:10px 24px;box-shadow:0 3px 10px rgba(12,59,46,.05)}
+  .cat[aria-pressed="true"]{background:#0c3b2e;border-color:var(--gold-2);color:#fff;box-shadow:inset 0 -3px 0 var(--gold-2)}
+  section.block{padding:30px 0 8px}
+  .sec-head{align-items:center;margin-bottom:18px}
+  .sec-head h2{color:#0c3b2e;font-size:1.6rem}
+  .sec-head::after{display:none}
+  .view-all{margin-inline-start:auto;background:none;border:0;color:#a8740a;font-weight:800;font-size:1rem;padding:8px 4px;min-height:44px}
+  .view-all:hover{text-decoration:underline}
+  .rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(215px,240px);gap:16px;overflow-x:auto;padding:4px 2px 16px;scroll-snap-type:x proximity;scrollbar-width:thin}
+  .rail .card{scroll-snap-align:start}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:18px}
+  .card{background:#fff;border:1px solid #eee2c8;border-radius:16px;box-shadow:0 6px 20px rgba(12,59,46,.06)}
+  .card:hover{box-shadow:0 16px 36px rgba(12,59,46,.14);transform:translateY(-3px)}
+  .ph-wrap{position:relative}
+  .card .ph{aspect-ratio:1/1;background:#f8f3e6;cursor:pointer}
+  .card .ph img{object-fit:contain}
+  .fab-add{position:absolute;bottom:-18px;inset-inline-end:14px;width:46px;height:46px;border-radius:50%;border:3px solid #fff;background:linear-gradient(145deg,#e0aa3e,#c07f12);color:#fff;font-size:1.5rem;font-weight:800;line-height:1;display:grid;place-items:center;box-shadow:0 8px 18px rgba(192,127,18,.4);z-index:2;text-decoration:none}
+  .fab-add:hover{filter:brightness(1.08)}
+  .fab-add[disabled]{background:#b9b3a4;cursor:not-allowed}
+  .card .body{padding:24px 16px 16px;gap:5px}
+  .card .cat-label{color:#a8740a}
+  .card h3{font-size:1rem;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:3em}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .badge{border-radius:999px;padding:2px 11px;font-size:.76rem;font-weight:800;background:var(--green-soft);color:#0c3b2e}
+  .badge.gold{background:var(--gold-soft);color:#8a5f06}
+  .card .row{padding-top:10px}
+  .price{color:#0c3b2e;font-size:1.22rem}
+  .add-btn{background:#0c3b2e;border-radius:999px;padding:9px 20px}
+  .add-btn:hover{background:#14532d}
+  .ask-btn{border-radius:999px}
+  .brands{padding:34px 0 4px}
+  .brand-wall{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .brand-tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px 10px;text-align:center;font-weight:800;letter-spacing:.04em;color:#0c3b2e;font-size:1.05rem;transition:box-shadow .15s,transform .15s}
+  .brand-tile:hover{box-shadow:var(--shadow);transform:translateY(-2px);color:#a8740a}
+  .services{padding:34px 0 6px}
+  .services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .service{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 22px;box-shadow:0 6px 20px rgba(12,59,46,.06)}
+  .service .ic-wrap{width:54px;height:54px;border-radius:16px;background:linear-gradient(145deg,#0c3b2e,#14532d);color:#f0d99a;display:grid;place-items:center;margin-bottom:14px}
+  .service .ic-wrap svg{width:27px;height:27px}
+  .service h3{margin:0 0 6px;font-size:1.15rem;color:#0c3b2e}
+  .service p{margin:0;color:var(--muted)}
+  .step,.visit .addr,details.faq{border-radius:18px;background:#fff}
+  .step .n{background:#0c3b2e;color:#f0d99a}
+  footer.site{background:linear-gradient(180deg,#0c3b2e,#07271d);border-top:3px solid var(--gold-2);color:#e9f0e6}
+  footer.site h3{color:#f0d99a}
+  footer.site p,footer.site a{color:#cfe3d4}
+  footer.site ul a:hover{color:#fff}
+  footer.site .btn-wa{margin-top:14px;border-radius:999px}
+  .admin-link{color:#f0d99a!important}
+  .tabbar{display:none}
+  @media (max-width:860px){
+    .hero-grid{padding:24px 20px;border-radius:24px}
+    .stats-in{grid-template-columns:repeat(2,1fr);gap:16px 0}
+    .stat:nth-child(3){border-inline-start:0}
+    .tiles-grid{grid-template-columns:repeat(3,1fr)}
+    .brand-wall{grid-template-columns:repeat(2,1fr)}
+    .services-grid{grid-template-columns:1fr}
+    .header-actions .btn-wa span{display:none}
+  }
+  @media (max-width:640px){
+    body{padding-bottom:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .wrap{padding:0 14px}
+    .header-in{padding:12px 14px;gap:10px}
+    .head-search{order:3;flex-basis:100%}
+    .brand b{font-size:1.15rem}.brand-mark{width:42px;height:42px}
+    .tiles-grid{grid-template-columns:repeat(3,1fr);gap:10px}
+    .tile-cat{font-size:.88rem;padding:10px 6px 12px}
+    .rail{grid-auto-columns:44vw;gap:12px}
+    .grid{grid-template-columns:repeat(2,1fr);gap:12px}
+    .card .row{flex-direction:row;align-items:center}
+    .add-btn,.ask-btn{width:auto}
+    .price{text-align:start;font-size:1.05rem}
+    .tabbar{display:flex;position:fixed;bottom:0;inset-inline:0;z-index:46;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 22px rgba(12,59,46,.12);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+    .tabbar a,.tabbar button{flex:1;background:none;border:0;text-decoration:none;color:var(--muted);font-weight:800;font-size:.82rem;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px 8px;position:relative;min-height:58px}
+    .tabbar svg{width:23px;height:23px}
+    .tabbar .active{color:#0c3b2e}
+    .tabbar .active::before{content:"";position:absolute;top:0;inset-inline:22%;height:3.5px;border-radius:0 0 4px 4px;background:var(--gold-2)}
+    .fab-wa{bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    body.has-cart .fab-wa{bottom:calc(164px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .cart-bar{bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .toast,.new-toast{bottom:calc(164px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .footer-in{padding-bottom:110px}
+  }
+
 </style>
 <link rel="manifest" href="manifest.json" />
 <meta name="theme-color" content="#0f3d27" />
@@ -338,7 +475,7 @@
 </head>
 <body>
 
-<div class="strip">التوصيل داخل كوريا بـ<span class="num">5,000</span> وون · متجر وصل — إنشون</div>
+<div class="strip"><span>التوصيل داخل كوريا بـ<span class="num">5,000</span> وون</span><span>عمارة المسجد الباكستاني · الدور الثاني</span><a href="https://wa.me/821030244050" target="_blank" rel="noopener">واتساب: <span class="num" dir="ltr">+82 10-3024-4050</span></a></div>
 
 <header class="site">
   <div class="wrap header-in">
@@ -346,6 +483,7 @@
       <span class="brand-mark" aria-hidden="true">و</span>
       <span><b>متجر وصل</b><small>إنشون · كوريا</small></span>
     </a>
+    <form class="head-search" id="headSearch" role="search"><input id="searchInput" type="search" placeholder="ابحث عن تمر، رز، عطر، عناية كورية…" aria-label="البحث في المنتجات" /><button type="submit">بحث</button></form>
     <nav class="main" aria-label="أقسام الموقع">
       <a href="#products">المنتجات</a>
       <a href="#how">كيف تطلب؟</a>
@@ -371,6 +509,7 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
+        <span class="eyebrow">متجر وصل · إنشون، كوريا</span>
         <h1>تمر ورز عربي، <span class="accent">عطور وهدايا كورية</span> في إنشون</h1>
         <p class="lead">اطلب بالواتساب، والتوصيل داخل كوريا بـ<span class="num">5,000</span> وون.</p>
         <div class="hero-ctas">
@@ -391,6 +530,25 @@
   </section>
 
 
+
+  <section class="stats" aria-label="مزايا متجر وصل"><div class="wrap"><div class="stats-in">
+    <div class="stat"><b class="num" id="statCount">152 منتج</b><span>في واجهة المتجر</span></div>
+    <div class="stat"><b class="num">5,000 وون</b><span>التوصيل داخل كوريا</span></div>
+    <div class="stat"><b>طلب واتساب</b><span>نؤكد المجموع قبل الدفع</span></div>
+    <div class="stat"><b>عربي وكوري</b><span>منتجات أصلية مختارة</span></div>
+  </div></div></section>
+
+  <section class="tiles" id="categories" aria-label="أقسام المتجر"><div class="wrap">
+    <h2>تسوق حسب القسم</h2>
+    <div class="tiles-grid">
+      <button class="tile-cat" type="button" data-tile-cat="dates" aria-pressed="false"><img data-tile-img="dates" alt="التمور في متجر وصل" loading="lazy" />التمور</button>
+      <button class="tile-cat" type="button" data-tile-cat="food" aria-pressed="false"><img data-tile-img="food" alt="الرز والمواد الغذائية في متجر وصل" loading="lazy" />رز ومواد غذائية</button>
+      <button class="tile-cat" type="button" data-tile-cat="perfumes" aria-pressed="false"><img data-tile-img="perfumes" alt="العطور في متجر وصل" loading="lazy" />عطور</button>
+      <button class="tile-cat" type="button" data-tile-cat="ginseng" aria-pressed="false"><img data-tile-img="ginseng" alt="الجينسنغ والهدايا في متجر وصل" loading="lazy" />جينسنغ وهدايا</button>
+      <button class="tile-cat" type="button" data-tile-cat="care" aria-pressed="false"><img data-tile-img="care" alt="العناية الكورية في متجر وصل" loading="lazy" />العناية الكورية</button>
+    </div>
+  </div></section>
+
   <!-- offers -->
   <section class="offers" aria-label="عروض متجر وصل">
     <div class="wrap">
@@ -408,15 +566,35 @@
   <!-- toolbar -->
   <div class="toolbar" id="products">
     <div class="wrap">
-      <div class="search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="searchInput" type="search" placeholder="ابحث: تمر، رز، عطر، جينسنغ…" aria-label="البحث في المنتجات" />
-      </div>
       <div class="cats" id="cats" role="group" aria-label="أقسام المنتجات"></div>
     </div>
   </div>
 
   <div class="wrap" id="catalog"></div>
+
+
+  <section class="brands" aria-label="ماركات العناية الكورية"><div class="wrap">
+    <h2>ماركات كورية في المتجر</h2>
+    <div class="brand-wall">
+      <button class="brand-tile" type="button" data-brand="ANUA">ANUA</button>
+      <button class="brand-tile" type="button" data-brand="medicube">medicube</button>
+      <button class="brand-tile" type="button" data-brand="SKIN1004">SKIN1004</button>
+      <button class="brand-tile" type="button" data-brand="COSRX">COSRX</button>
+      <button class="brand-tile" type="button" data-brand="Beauty of Joseon">Beauty of Joseon</button>
+      <button class="brand-tile" type="button" data-brand="Dr.Althea">Dr.Althea</button>
+      <button class="brand-tile" type="button" data-brand="REJURAN">REJURAN</button>
+      <button class="brand-tile" type="button" data-brand="ROUND LAB">ROUND LAB</button>
+    </div>
+  </div></section>
+
+  <section class="services" aria-label="خدمات متجر وصل"><div class="wrap"><div class="services-grid">
+    <div class="service"><div class="ic-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="15" height="12" rx="1"/><path d="M16 9h4l3 3v4h-7z"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg></div>
+      <h3>توصيل داخل كوريا</h3><p>رسم التوصيل <span class="num">5,000</span> وون، يظهر في سلتك قبل إرسال الطلب.</p></div>
+    <div class="service"><div class="ic-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5Z"/></svg></div>
+      <h3>طلب واتساب</h3><p>أضف منتجاتك للسلة وأرسلها برسالة جاهزة، ونؤكد المجموع قبل الدفع.</p></div>
+    <div class="service"><div class="ic-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 1 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg></div>
+      <h3>زورونا في المحل</h3><p>عمارة المسجد الباكستاني، الدور الثاني قدام المصلى، إنشون.</p></div>
+  </div></div></section>
 
   <!-- how to order -->
   <section class="block" id="how">
@@ -491,6 +669,7 @@
     <div>
       <h3>متجر وصل</h3>
       <p>تمر ورز عربي، عطور وهدايا كورية في إنشون. التوصيل داخل كوريا بـ<span class="num">5,000</span> وون، ونؤكد المجموع قبل الدفع.</p>
+      <a class="btn btn-wa" href="https://wa.me/821030244050" target="_blank" rel="noopener">الدعم والطلبات بالواتساب</a>
     </div>
     <div>
       <h3>تواصل معنا</h3>
@@ -505,6 +684,14 @@
     </div>
   </div>
 </footer>
+
+
+<nav class="tabbar" aria-label="التنقل السريع">
+  <a href="#top" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/></svg>الرئيسية</a>
+  <a href="#categories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>الأقسام</a>
+  <button type="button" id="tabCart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>السلة</button>
+  <a href="https://wa.me/821030244050" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5Z"/></svg>واتساب</a>
+</nav>
 
 <a class="fab-wa" href="https://wa.me/821030244050" target="_blank" rel="noopener" aria-label="اطلب بالواتساب">
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.47-1.76-1.64-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.89 1.22 3.09.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.58-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35M12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 1 1 8.38 4.63m0-21.79C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9C23.94 5.34 18.6 0 12.05 0"/></svg>
@@ -797,28 +984,42 @@
     var media = p.img
       ? '<div class="ph" data-view="' + p.id + '" role="button" aria-label="عرض ' + esc(p.name) + ' كاملًا"><img src="' + p.img + '" alt="' + esc(p.name) + ' في متجر وصل" loading="lazy" /></div>'
       : '<div class="ph tile" data-view="' + p.id + '" role="button" aria-label="عرض ' + esc(p.name) + ' كاملًا"><div><div class="mono">' + esc(p.mono || "عطر") + '</div><small>' + esc(p.name) + '</small></div></div>';
-    var action, price;
+    var action, price, fab;
     if (p.price != null){
       price = '<div class="price num">' + p.price.toLocaleString("en-US") + ' <small>وون</small></div>';
-      action = p.stock === 0
-        ? '<button class="add-btn" type="button" disabled>نفدت الكمية</button>'
-        : '<button class="add-btn" type="button" data-add="' + p.id + '">أضف إلى السلة</button>';
+      if (p.stock === 0){
+        action = '<button class="add-btn" type="button" disabled>نفدت الكمية</button>';
+        fab = '<button class="fab-add" type="button" disabled aria-label="نفدت الكمية">×</button>';
+      } else {
+        action = '<button class="add-btn" type="button" data-add="' + p.id + '">أضف</button>';
+        fab = '<button class="fab-add" type="button" data-add="' + p.id + '" aria-label="أضف ' + esc(p.name) + ' إلى السلة">+</button>';
+      }
     } else {
       price = '<div class="price ask">السعر يُؤكد بالواتساب</div>';
       var msg = encodeURIComponent("السلام عليكم، أستفسر عن سعر " + p.name + " في متجر وصل.");
       action = '<a class="ask-btn" href="' + WA + '?text=' + msg + '" target="_blank" rel="noopener">اسأل عن السعر</a>';
+      fab = '<a class="fab-add" href="' + WA + '?text=' + msg + '" target="_blank" rel="noopener" aria-label="اسأل عن سعر ' + esc(p.name) + ' بالواتساب">؟</a>';
     }
-    return '<article class="card">' + media +
+    var badge = (p.cat === "dates" || p.cat === "perfumes")
+      ? '<span class="badge gold">جملة 12 حبة+</span>'
+      : '<span class="badge">توصيل 5,000 وون</span>';
+    return '<article class="card"><div class="ph-wrap">' + media + fab + '</div>' +
       '<div class="body">' +
         '<span class="cat-label">' + esc(CAT_LABEL[p.cat]) + '</span>' +
         '<h3>' + esc(p.name) + '</h3>' +
         (p.size ? '<span class="size">' + esc(p.size) + '</span>' : '') +
         (p.stock != null ? '<span class="stock-note' + (p.stock <= 0 ? ' out' : '') + '">' + (p.stock <= 0 ? 'نفدت الكمية' : 'المتبقي: ' + p.stock) + '</span>' : '') +
+        '<div class="badges">' + badge + '</div>' +
         '<div class="row">' + price + action + '</div>' +
       '</div></article>';
   }
 
   function render(){
+    var sc = document.getElementById("statCount");
+    if (sc) sc.textContent = PRODUCTS.length + " منتج";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-tile-cat]"), function(t){
+      t.setAttribute("aria-pressed", t.getAttribute("data-tile-cat") === state.cat ? "true" : "false");
+    });
     var visible = PRODUCTS.filter(matches);
     if (!visible.length){
       catalogEl.innerHTML =
@@ -826,13 +1027,15 @@
         '<br /><a class="btn btn-wa" href="' + WA + '" target="_blank" rel="noopener">اسألنا بالواتساب</a></div></section>';
       return;
     }
+    var rails = state.cat === "all" && !norm(state.query);
     var html = "";
     CATS.slice(1).forEach(function(c){
       var items = visible.filter(function(p){ return p.cat === c.id; });
       if (!items.length) return;
       html += '<section class="block"><div class="sec-head"><h2>' + esc(c.label) + '</h2>' +
-        '<span class="count num">' + items.length + ' منتج</span></div>' +
-        '<div class="grid">' + items.map(cardHTML).join("") + '</div></section>';
+        '<span class="count num">' + items.length + ' منتج</span>' +
+        (rails ? '<button class="view-all" type="button" data-all-cat="' + c.id + '">عرض الكل ←</button>' : '') +
+        '</div><div class="' + (rails ? 'rail' : 'grid') + '">' + items.map(cardHTML).join("") + '</div></section>';
     });
     catalogEl.innerHTML = html;
     Array.prototype.forEach.call(catalogEl.querySelectorAll("[data-add]"), function(btn){
@@ -844,6 +1047,38 @@
     state.query = e.target.value;
     render();
   });
+
+  function selectCat(id, scroll){
+    var btn = document.querySelector('#cats [data-cat="' + id + '"]');
+    if (btn) btn.click();
+    if (scroll) document.getElementById("products").scrollIntoView({ behavior:"smooth" });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tile-img]"), function(img){
+    var first = PRODUCTS.filter(function(p){ return p.cat === img.getAttribute("data-tile-img") && p.img; })[0];
+    if (first) img.src = first.img;
+  });
+  document.addEventListener("click", function(e){
+    var tile = e.target.closest ? e.target.closest("[data-tile-cat]") : null;
+    if (tile){ selectCat(tile.getAttribute("data-tile-cat"), true); return; }
+    var all = e.target.closest ? e.target.closest("[data-all-cat]") : null;
+    if (all){ selectCat(all.getAttribute("data-all-cat"), true); return; }
+    var brand = e.target.closest ? e.target.closest("[data-brand]") : null;
+    if (brand){
+      selectCat("all", false);
+      var input = document.getElementById("searchInput");
+      input.value = brand.getAttribute("data-brand");
+      state.query = input.value;
+      render();
+      document.getElementById("products").scrollIntoView({ behavior:"smooth" });
+    }
+  });
+  var headSearch = document.getElementById("headSearch");
+  if (headSearch) headSearch.addEventListener("submit", function(e){
+    e.preventDefault();
+    document.getElementById("products").scrollIntoView({ behavior:"smooth" });
+  });
+  var tabCart = document.getElementById("tabCart");
+  if (tabCart) tabCart.addEventListener("click", function(){ openDrawer(); });
 
   /* ---------- cart ---------- */
   var cart = new Map(); /* id -> qty */
