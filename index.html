@@ -906,6 +906,76 @@
     .reveal{opacity:1;transform:none;transition:none}
     .card:hover,.tile-cat:hover,.trend-tile:hover{transform:none}
   }
+
+  /* ===== calm phase 2: even quieter ===== */
+  :root{--shadow:0 8px 24px rgba(14,59,46,.04)}
+  .announce{background:#f7f1e3;color:var(--green);border-bottom:1px solid var(--line)}
+  header.site,header.site.scrolled{box-shadow:none;border-bottom:1px solid var(--line)}
+  /* hero: flat cream, serif, one solid button */
+  .hero{padding:26px 0 4px}
+  .carousel{border-radius:24px;border:1px solid var(--line);box-shadow:none}
+  .carousel-track{transition:transform 1s ease-out}
+  .slide.s1,.slide.s2,.slide.s3,.hero-grid{background:#f7f1e3;border:0;padding:48px}
+  .slide .lead{max-width:30em}
+  .slide .price-big{font-family:var(--serif);color:var(--green);font-weight:700}
+  .slide .btn-wa{background:transparent;color:var(--green);border:1px solid var(--green)}
+  .slide .btn-wa:hover{background:var(--green);color:#faf6ec}
+  .slide .trust>span{background:transparent;border:0;padding:0;color:var(--muted);font-size:.85rem}
+  .slide-imgs{gap:16px}
+  .slide-imgs img{background:#f3ede2;border:0;box-shadow:none;border-radius:16px;object-fit:contain;padding:14px;mix-blend-mode:multiply}
+  .slide-imgs img:nth-child(2){transform:none}
+  .carousel-arrow{width:38px;height:38px;background:rgba(255,253,248,.92);border:1px solid var(--line);box-shadow:none;font-weight:400}
+  .carousel-dots button{width:7px;height:7px;background:rgba(14,59,46,.22)}
+  .carousel-dots button.on{width:22px;background:var(--gold-2)}
+  /* offers: minimal cream */
+  .offer{background:#fffdf8;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:none}
+  .offer.active{border-color:var(--gold-2);box-shadow:none;transform:none}
+  .offer .tag,.offers-head .live{background:transparent;border:0;padding:0;color:var(--gold);letter-spacing:.22em;text-transform:uppercase;font-size:.68rem;font-weight:800}
+  .offer h3{font-family:var(--serif);font-size:1.15rem}
+  .offer .offer-price{font-family:var(--serif);color:var(--green)}
+  /* no marquee / shimmer distractions */
+  .brand-marquee{overflow-x:auto;scrollbar-width:none}
+  .brand-wall{animation:none}
+  .card .ph{background:#f3ede2;animation:none}
+  .fab-wa{animation:none;box-shadow:0 6px 18px rgba(18,140,74,.22)}
+  /* chips: outlined cream */
+  .cat,.skin-chip,.concern-chip{background:transparent;border:1px solid var(--line);color:var(--green);font-weight:600;box-shadow:none}
+  .cat:hover,.skin-chip:hover,.concern-chip:hover{border-color:var(--gold-2);box-shadow:none;transform:none}
+  .cat[aria-pressed="true"],.skin-chip[aria-pressed="true"],.concern-chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#faf6ec;box-shadow:none}
+  /* section titles: gold hairline + diamond */
+  .sec-head{position:relative;border-bottom:1px solid color-mix(in srgb,var(--gold-2) 55%,transparent);padding-bottom:16px;margin-bottom:30px}
+  .sec-head::after{content:"";display:block;flex:none;width:7px;height:7px;background:var(--gold-2);transform:rotate(45deg);position:absolute;bottom:-4px;inset-inline-start:0}
+  .lux-head::after{content:"◆";display:block;color:var(--gold-2);font-size:.5rem;margin-top:12px}
+  .tiles h2,.offers-head h2{padding-bottom:12px;border-bottom:1px solid color-mix(in srgb,var(--gold-2) 55%,transparent);margin-bottom:24px}
+  .offers-head{border-bottom:1px solid color-mix(in srgb,var(--gold-2) 55%,transparent);padding-bottom:12px;margin-bottom:24px}
+  .offers-head h2{border-bottom:0;padding-bottom:0;margin-bottom:0}
+  /* images blend into beige */
+  .card .ph img,.tile-cat img,.trend-tile img,.modal-box .ph img{mix-blend-mode:multiply}
+  .tile-cat img{background:#f3ede2}
+  .card:hover{box-shadow:none;transform:translateY(-2px)}
+  .tile-cat:hover,.trend-tile:hover,.brand-tile:hover{box-shadow:none;transform:translateY(-2px)}
+  .ritual-card,.why-card,.service,.trending-box,.wholesale-box{box-shadow:none}
+  /* tab bar: thin emerald */
+  .tabbar{background:rgba(255,253,248,.97);border-top:1px solid var(--line);box-shadow:none}
+  .tabbar a,.tabbar button{font-weight:600;color:var(--muted)}
+  .tabbar svg{width:22px;height:22px;stroke-width:1.4}
+  .tabbar .active{color:var(--green)}
+  .tabbar .active::before{background:var(--gold-2);height:1.5px}
+  /* more whitespace */
+  section.block{padding-top:64px;padding-bottom:24px}
+  .preview-sec{padding:44px 0 12px}
+  .tiles,.offers,.trending,.brands,.services,.wholesale{padding-top:56px}
+  .grid,.preview-grid{gap:24px}
+  @media (max-width:860px){
+    .slide.s1,.slide.s2,.slide.s3{padding:28px 20px 44px}
+    .slide-imgs img{padding:8px}
+  }
+  @media (max-width:640px){
+    section.block{padding-top:44px;padding-bottom:16px}
+    .preview-sec{padding:32px 0 8px}
+    .tiles,.offers,.trending,.brands,.services,.wholesale{padding-top:40px}
+    .grid,.preview-grid{gap:14px}
+  }
 </style>
 <link rel="manifest" href="manifest.json" />
 <meta name="theme-color" content="#0f3d27" />
@@ -2158,7 +2228,7 @@
     if (!track) return;
     var slides = track.children.length, idx = 0, timer = null, touching = false;
     var dotsBox = document.getElementById("carouselDots");
-    var DELAY = 3000;
+    var DELAY = 5000;
     for (var i = 0; i < slides; i++){
       var d = document.createElement("button");
       d.type = "button"; d.setAttribute("aria-label", t("الشريحة ","Slide ") + (i + 1));
@@ -2218,7 +2288,7 @@
       bound.push(st);
     }
     function scan(){
-      Array.prototype.forEach.call(document.querySelectorAll(".rail,.offers-row"), bind);
+      Array.prototype.forEach.call(document.querySelectorAll(".rail-off,.offers-row-off"), bind);
       bound = bound.filter(function(st){ return document.body.contains(st.el); });
     }
     scan();
