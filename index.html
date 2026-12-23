@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
-<meta name="description" content="متجر وصل في إنشون، كوريا: تمر ورز عربي، عطور وهدايا كورية. اطلب بالواتساب، والتوصيل داخل كوريا نتفق عليه بالواتساب." />
+<meta name="description" content="متجر وصل في إنشون، كوريا: تمر ورز عربي، عطور وهدايا كورية. اطلب بالواتساب." />
 <link rel="icon" href="data:," />
 <title>متجر وصل | تمر ورز وعطور في إنشون، كوريا</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -513,8 +513,23 @@
   .fab-wa{animation:waPulse 2.2s ease-in-out infinite}
   @keyframes waPulse{0%,100%{box-shadow:0 8px 22px rgba(18,140,74,.4)}50%{box-shadow:0 8px 22px rgba(18,140,74,.4),0 0 0 14px rgba(31,170,85,.18)}}
   @media (max-width:860px){
-    .slide{grid-template-columns:1fr;padding:26px 20px 52px;gap:18px}
-    .carousel-dots{inset-inline-start:20px}
+    .hero{padding:14px 0 4px}
+    .carousel{border-radius:22px}
+    .slide{grid-template-columns:1fr;padding:18px 16px 42px;gap:14px}
+    .slide .eyebrow{font-size:.76rem;padding:4px 12px;margin-bottom:8px}
+    .slide h1,.slide h2{font-size:1.42rem;line-height:1.35;margin-bottom:8px}
+    .slide .lead{font-size:.95rem;margin-bottom:10px}
+    .slide .price-big{font-size:1.2rem;margin-bottom:12px}
+    .slide .hero-ctas{flex-wrap:nowrap;gap:8px;margin-bottom:12px;padding-inline:38px}
+    .slide .hero-ctas .btn{flex:1;padding:10px 6px;font-size:.9rem;line-height:1.35;text-align:center;display:flex;align-items:center;justify-content:center}
+    .slide .trust{gap:6px}
+    .slide .trust>span{font-size:.78rem;padding:5px 10px}
+    .slide-imgs{gap:8px}
+    .slide-imgs img{aspect-ratio:1/1;border-radius:14px;border-width:2px}
+    .slide-imgs img:nth-child(2){transform:none}
+    .carousel-arrow{width:34px;height:34px;font-size:1.05rem;background:rgba(255,255,255,.92)}
+    .carousel-arrow.prev{inset-inline-start:8px}.carousel-arrow.next{inset-inline-end:8px}
+    .carousel-dots{inset-inline-start:16px;bottom:12px}
     .trend-grid{grid-template-columns:repeat(2,1fr)}
     .trending-box{padding:20px 16px}
   }
@@ -532,7 +547,7 @@
 </head>
 <body>
 
-<div class="strip"><span>توصيل داخل كوريا — نتفق عليه بالواتساب</span><span>عمارة المسجد الباكستاني · الدور الثاني</span><a href="https://wa.me/821030244050" target="_blank" rel="noopener">واتساب: <span class="num" dir="ltr">+82 10-3024-4050</span></a></div>
+<div class="strip"><span>عمارة المسجد الباكستاني · الدور الثاني</span><a href="https://wa.me/821030244050" target="_blank" rel="noopener">واتساب: <span class="num" dir="ltr">+82 10-3024-4050</span></a></div>
 
 <header class="site">
   <div class="wrap header-in">
@@ -577,7 +592,7 @@
                 <button class="btn btn-green" type="button" data-go-cat="dates">تصفح التمور</button>
                 <a class="btn btn-wa" href="https://wa.me/821030244050" target="_blank" rel="noopener">اطلب بالواتساب</a>
               </div>
-              <div class="trust"><span>نؤكد المجموع قبل الدفع</span><span>توصيل داخل كوريا بالاتفاق بالواتساب</span><span>عمارة المسجد الباكستاني · الدور الثاني</span></div>
+              <div class="trust"><span>نؤكد المجموع قبل الدفع</span><span>عمارة المسجد الباكستاني · الدور الثاني</span></div>
             </div>
             <div class="slide-imgs"><img data-prod-img="khalas" alt="تمر خلاص في متجر وصل" /><img data-prod-img="ajwa" alt="تمر عجوة المدينة في متجر وصل" /><img data-prod-img="medjool-mid" alt="تمر مجدول في متجر وصل" /></div>
           </div>
@@ -615,7 +630,7 @@
 
   <section class="stats" aria-label="مزايا متجر وصل"><div class="wrap"><div class="stats-in">
     <div class="stat"><b class="num" id="statCount">152 منتج</b><span>في واجهة المتجر</span></div>
-    <div class="stat"><b>بالاتفاق</b><span>التوصيل داخل كوريا بالواتساب</span></div>
+    <div class="stat"><b>جملة 12 حبة+</b><span>للتمور والعطور</span></div>
     <div class="stat"><b>طلب واتساب</b><span>نؤكد المجموع قبل الدفع</span></div>
     <div class="stat"><b>عربي وكوري</b><span>منتجات أصلية مختارة</span></div>
   </div></div></section>
@@ -650,7 +665,6 @@
         <button class="offer" type="button" data-offer-cat="care"><span class="tag">عرض العناية</span><h3>ماسك شجرة الشاي</h3><p>خذ 3 قطع بسعر العرض</p><div class="offer-price num">3 قطع بـ10,000 وون</div></button>
         <button class="offer" type="button" data-offer-cat="care"><span class="tag">وصل حديثًا</span><h3>عناية كورية جديدة</h3><p>SKIN1004 وميديكيوب وبوريتو وأرينسيا وسيليماكس</p><div class="offer-price">تصفح الجديد</div></button>
         <button class="offer" type="button" data-offer-cat="food"><span class="tag">وصل حديثًا</span><h3>مواد غذائية جديدة</h3><p>فستق وزبيب وشاي فيتال وقشطة وجبن فيتا</p><div class="offer-price">تصفح الجديد</div></button>
-        <button class="offer" type="button" data-offer-cat="all"><span class="tag">التوصيل</span><h3>توصيل داخل كوريا</h3><p>نتفق على التوصيل معك بالواتساب قبل تأكيد الطلب</p><div class="offer-price">بالاتفاق</div></button>
       </div>
     </div>
   </section>
@@ -680,8 +694,8 @@
   </div></section>
 
   <section class="services" aria-label="خدمات متجر وصل"><div class="wrap"><div class="services-grid">
-    <div class="service"><div class="ic-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="15" height="12" rx="1"/><path d="M16 9h4l3 3v4h-7z"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg></div>
-      <h3>توصيل داخل كوريا</h3><p>نتفق على التوصيل معك بالواتساب حسب عنوانك قبل تأكيد الطلب.</p></div>
+    <div class="service"><div class="ic-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2H2v10l9.3 9.3a1 1 0 0 0 1.4 0l8.6-8.6a1 1 0 0 0 0-1.4Z"/><circle cx="7" cy="7" r="1.6"/></svg></div>
+      <h3>أسعار جملة</h3><p>جملة خاصة للتمور والعطور عند طلب 12 حبة فأكثر.</p></div>
     <div class="service"><div class="ic-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5Z"/></svg></div>
       <h3>طلب واتساب</h3><p>أضف منتجاتك للسلة وأرسلها برسالة جاهزة، ونؤكد المجموع قبل الدفع.</p></div>
     <div class="service"><div class="ic-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 1 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg></div>
@@ -706,7 +720,7 @@
         <div class="step">
           <div class="n num">3</div>
           <h3>نؤكد المجموع قبل الدفع</h3>
-          <p>نراجع الطلب ونؤكد لك المجموع قبل أي دفع، ونتفق على التوصيل بالواتساب.</p>
+          <p>نراجع الطلب ونؤكد لك المجموع قبل أي دفع.</p>
         </div>
       </div>
     </div>
@@ -737,10 +751,6 @@
     <div class="wrap">
       <div class="sec-head"><h2>الأسئلة الشائعة</h2></div>
       <details class="faq">
-        <summary>كيف يكون التوصيل داخل كوريا؟</summary>
-        <p>نتفق على التوصيل معك بالواتساب حسب عنوانك قبل تأكيد الطلب، ومجموع السلة هو مجموع المنتجات فقط.</p>
-      </details>
-      <details class="faq">
         <summary>كيف أطلب؟</summary>
         <p>أضف المنتجات إلى السلة ثم اضغط «إتمام الطلب بالواتساب»، وستصلنا رسالة فيها منتجاتك والمجموع. أضف اسمك وعنوانك داخل كوريا، ونؤكد لك المجموع قبل الدفع.</p>
       </details>
@@ -760,7 +770,7 @@
   <div class="wrap footer-in">
     <div>
       <h3>متجر وصل</h3>
-      <p>تمر ورز عربي، عطور وهدايا كورية في إنشون. التوصيل داخل كوريا نتفق عليه بالواتساب، ونؤكد المجموع قبل الدفع.</p>
+      <p>تمر ورز عربي، عطور وهدايا كورية في إنشون. نؤكد المجموع قبل الدفع.</p>
       <a class="btn btn-wa" href="https://wa.me/821030244050" target="_blank" rel="noopener">الدعم والطلبات بالواتساب</a>
     </div>
     <div>
@@ -806,7 +816,6 @@
   <div class="drawer-foot">
     <div class="totals">
       <div class="t-row"><span>المجموع الفرعي</span><span class="num" id="subTotal">0 وون</span></div>
-      <div class="t-row"><span>التوصيل داخل كوريا</span><span id="deliveryFee">يحدد بالاتفاق بالواتساب</span></div>
       <div class="t-row grand"><span>مجموع المنتجات</span><span class="num" id="grandTotal">0 وون</span></div>
     </div>
     <div class="field">
@@ -834,7 +843,6 @@
 (function(){
   "use strict";
   var WA = "https://wa.me/821030244050";
-  var DELIVERY = 0;
 
   var CATS = [
     {id:"all",     label:"الكل"},
@@ -1244,7 +1252,7 @@
   function cartTotals(){
     var count = 0, sub = 0;
     cart.forEach(function(qty, id){ count += qty; sub += BY_ID[id].price * qty; });
-    return { count:count, sub:sub, delivery: count ? DELIVERY : 0, grand: sub + (count ? DELIVERY : 0) };
+    return { count:count, sub:sub, grand: sub };
   }
 
   function addToCart(id){
@@ -1268,7 +1276,6 @@
     document.getElementById("cartBarLabel").textContent = "عرض السلة (" + t.count + ")";
     document.getElementById("cartBarTotal").textContent = fmt(t.grand);
     document.getElementById("subTotal").textContent = fmt(t.sub);
-    document.getElementById("deliveryFee").textContent = "يحدد بالاتفاق بالواتساب";
     document.getElementById("grandTotal").textContent = fmt(t.grand);
     document.getElementById("checkout").disabled = t.count === 0;
 
@@ -1331,7 +1338,6 @@
     });
     lines.push("");
     lines.push("مجموع المنتجات: " + fmt(t.sub));
-    lines.push("التوصيل: نتفق عليه هنا");
     lines.push("");
     var name = document.getElementById("custName").value.trim();
     var addr = document.getElementById("custAddr").value.trim();
