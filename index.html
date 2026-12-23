@@ -125,12 +125,6 @@
   .offer h3{margin:0 0 4px;font-size:1.05rem;font-weight:800}
   .offer p{margin:0;color:var(--muted);font-size:.92rem}
   .offer .offer-price{margin-top:10px;font-weight:800;color:var(--green);font-size:1.15rem}
-  .new-toast{position:fixed;inset-inline-end:16px;z-index:58;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 92px);width:min(340px,92vw);background:var(--surface);border:1.5px solid var(--gold);border-radius:18px;box-shadow:var(--shadow);padding:16px 18px;transform:translateY(24px);opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease}
-  .new-toast.show{opacity:1;transform:translateY(0);pointer-events:auto}
-  .new-toast h3{margin:0 0 4px;font-size:1.05rem;font-weight:800}
-  .new-toast p{margin:0 0 12px;color:var(--muted);font-size:.93rem}
-  .new-toast .row{display:flex;gap:8px}
-  .new-toast .row .btn{flex:1;padding:9px 12px;min-height:44px}
 
   /* ---------- toolbar ---------- */
   .toolbar{position:static;padding:14px 0 10px}
@@ -463,7 +457,7 @@
     .fab-wa{bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     body.has-cart .fab-wa{bottom:calc(164px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     .cart-bar{bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-    .toast,.new-toast{bottom:calc(164px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .toast{bottom:calc(164px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     .footer-in{padding-bottom:110px}
   }
 
@@ -540,25 +534,13 @@
     .card .ph img{transition:none}
   }
 
-  /* ===== six additions: benefit / best seller / share / wholesale / friday ===== */
+  /* ===== additions: benefit / best seller / share / wholesale ===== */
   .benefit{color:#5d6b5f;font-size:.86rem;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
   .badge.best{background:linear-gradient(145deg,#b8860b,#8a5f06);color:#fff;box-shadow:0 4px 12px rgba(168,116,10,.3)}
   .share-btn{position:absolute;top:10px;inset-inline-start:10px;z-index:2;width:38px;height:38px;border-radius:50%;border:2px solid #fff;background:rgba(255,255,255,.94);color:#0c3b2e;font-size:1.05rem;font-weight:800;display:grid;place-items:center;box-shadow:0 6px 16px rgba(12,59,46,.18)}
   .share-btn:hover{background:#f3e7c8}
   .m-benefit{background:#f6f1e6;border:1px solid #e6d9b8;border-radius:12px;padding:10px 14px;color:#4c5a4e;font-weight:700;margin-top:10px}
   .m-share{width:100%;margin-top:10px}
-  .friday{padding:26px 0 2px}
-  .friday[hidden]{display:none}
-  .friday-box{background:linear-gradient(135deg,#0c3b2e,#14532d 55%,#0c3b2e);border:2px solid #c9a227;border-radius:26px;padding:28px;color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden}
-  .friday-box::after{content:"";position:absolute;inset:auto -60px -90px auto;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(232,200,119,.35),transparent 70%)}
-  .friday-box h2{margin:0 0 8px;font-size:1.7rem;font-weight:800;color:#f0d99a}
-  .friday-box p{margin:0 0 6px;color:#e9f0e6;font-size:1.05rem}
-  .friday-box .f-price{font-size:1.45rem;font-weight:800;color:#fff;margin:10px 0 18px}
-  .countdown{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 20px;position:relative;z-index:1}
-  .cd-box{background:rgba(255,255,255,.1);border:1px solid rgba(240,217,154,.55);border-radius:14px;min-width:74px;padding:10px 8px;text-align:center}
-  .cd-box b{display:block;font-size:1.6rem;line-height:1.1;color:#f0d99a;font-variant-numeric:tabular-nums}
-  .cd-box span{font-size:.8rem;font-weight:700;color:#e9f0e6}
-  .friday-box .btn{position:relative;z-index:1}
   .wholesale{padding:34px 0 6px}
   .wholesale-box{background:linear-gradient(150deg,#fff,#f6ead0);border:1.5px solid #e0d2ab;border-radius:26px;padding:28px;box-shadow:0 8px 24px rgba(12,59,46,.07)}
   .wholesale-box h2{margin:0 0 6px;font-size:1.6rem;font-weight:800;color:#0c3b2e}
@@ -570,7 +552,7 @@
   .w-row:last-child{border-bottom:0}
   .w-row b{color:#a8740a;white-space:nowrap;font-variant-numeric:tabular-nums}
   .w-note{color:var(--muted);font-size:.9rem;margin:0 0 16px}
-  @media (max-width:860px){.w-grid{grid-template-columns:1fr}.friday-box,.wholesale-box{padding:22px 18px}.cd-box{min-width:64px;flex:1}}
+  @media (max-width:860px){.w-grid{grid-template-columns:1fr}.wholesale-box{padding:22px 18px}}
 
   /* currency + language toggles */
   .head-tools{display:flex;align-items:center;gap:6px}
@@ -699,8 +681,9 @@
   .announce button:hover{background:rgba(255,255,255,.14)}
   header.site{height:auto;background:rgba(255,253,247,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #e6d9b8;box-shadow:0 4px 20px rgba(12,59,46,.07)}
   header.site.scrolled{box-shadow:0 10px 28px rgba(12,59,46,.16)}
-  .header-in{display:grid;grid-template-columns:44px 44px 1fr 44px;align-items:center;gap:4px;height:58px;padding:0 8px;flex-wrap:nowrap;transition:height .3s var(--ease);position:relative}
-  header.site .brand{position:absolute;left:50%;transform:translateX(-50%)}
+  .header-in{display:flex;align-items:center;justify-content:space-between;gap:8px;height:58px;padding:0 8px;flex-wrap:nowrap;transition:height .3s var(--ease);position:relative}
+  .head-group{display:flex;align-items:center;gap:2px;flex:1 1 0;min-width:0}
+  .head-end{justify-content:flex-end}
   header.site.scrolled .header-in{height:50px;padding-top:0;padding-bottom:0}
   .head-icon{width:44px;height:44px;border:0;background:transparent;color:#0c3b2e;display:grid;place-items:center;border-radius:50%;position:relative;padding:0}
   .head-icon:hover{background:#f3ecdc}
@@ -712,7 +695,9 @@
   header.site.scrolled .brand-mark{width:32px;height:32px;font-size:1rem}
   header.site .brand b{font-family:var(--serif);font-size:1.32rem;line-height:1.1;color:#0c3b2e}
   header.site .brand small{color:#8a7a4d;font-size:.7rem;letter-spacing:.08em}
-  .cart-count{top:1px;inset-inline-end:0;background:#b8860b;color:#fff;border-color:#fffdf7}
+  header.site .cart-btn{position:relative;flex:none}
+  header.site .cart-count{position:absolute;top:2px;inset-inline-end:2px;width:18px;min-width:18px;height:18px;padding:0;border-radius:50%;background:#b8860b;color:#fff;border:2px solid #fffdf7;font-size:.68rem;line-height:1;display:grid;place-items:center;box-sizing:border-box;pointer-events:none}
+  header.site .cart-count[hidden]{display:none}
   .search-panel{max-height:0;overflow:hidden;opacity:0;transition:max-height .38s var(--ease),opacity .3s ease}
   .search-panel.open{max-height:84px;opacity:1}
   .search-panel .wrap{padding:2px 14px 14px}
@@ -830,16 +815,20 @@
 
 <header class="site" id="siteHeader">
   <div class="wrap header-in">
+    <div class="head-group head-start">
     <button class="head-icon" id="menuToggle" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="menuDrawer"><span class="burger" aria-hidden="true"><span></span><span></span><span></span></span></button>
     <button class="head-icon" id="searchToggle" type="button" aria-label="البحث في المنتجات" aria-expanded="false" aria-controls="searchPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
+    </div>
     <a class="brand" href="#top" aria-label="متجر وصل — الرئيسية">
       <span class="brand-mark" aria-hidden="true">و</span>
       <span><b>متجر وصل</b><small>إنشون · كوريا</small></span>
     </a>
+    <div class="head-group head-end">
     <button class="head-icon cart-btn" id="openCart" type="button" aria-label="فتح سلة التسوق">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 8h13l-1.1 12.2a1.8 1.8 0 0 1-1.8 1.8H8.4a1.8 1.8 0 0 1-1.8-1.8Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg>
       <span class="cart-count num" id="cartCount" hidden>0</span>
     </button>
+    </div>
   </div>
   <div class="search-panel" id="searchPanel" aria-hidden="true">
     <div class="wrap">
@@ -859,7 +848,6 @@
     <nav class="menu-nav" aria-label="أقسام الموقع">
       <a class="menu-link" href="#top"><span>الرئيسية</span><span class="chev" aria-hidden="true">‹</span></a>
       <a class="menu-link" href="#products"><span>المنتجات</span><span class="chev" aria-hidden="true">‹</span></a>
-      <a class="menu-link" id="menuFridayLink" href="#fridayOffer"><span>عرض الجمعة</span><span class="chev" aria-hidden="true">‹</span></a>
       <a class="menu-link" href="#wholesale"><span>الجملة</span><span class="chev" aria-hidden="true">‹</span></a>
       <a class="menu-link" href="#how"><span>كيف تطلب؟</span><span class="chev" aria-hidden="true">‹</span></a>
       <a class="menu-link" href="#visit"><span>زورونا</span><span class="chev" aria-hidden="true">‹</span></a>
@@ -980,21 +968,6 @@
   </div></div></section>
 
 
-  <section class="friday" id="fridayOffer" hidden aria-label="عرض الجمعة في متجر وصل"><div class="wrap">
-    <div class="friday-box">
-      <h2>عرض الجمعة 🌙</h2>
-      <p>سلة التمور الفاخرة: خلاص 1 كيلو + عجوة المدينة 500غ + مجدول وسط 500غ</p>
-      <p>ومرّ علينا في المحل: تذوق عند الباب.</p>
-      <div class="f-price num" data-krw="31900">31,900 وون</div>
-      <div class="countdown" id="fridayCountdown" aria-label="الوقت المتبقي لعرض الجمعة">
-        <div class="cd-box"><b id="cdDays">0</b><span>يوم</span></div>
-        <div class="cd-box"><b id="cdHours">0</b><span>ساعة</span></div>
-        <div class="cd-box"><b id="cdMins">0</b><span>دقيقة</span></div>
-        <div class="cd-box"><b id="cdSecs">0</b><span>ثانية</span></div>
-      </div>
-      <a class="btn btn-wa" href="https://wa.me/821030244050?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%B9%D8%B1%D8%B6%20%D8%A7%D9%84%D8%AC%D9%85%D8%B9%D8%A9%3A%20%D8%B3%D9%84%D8%A9%20%D8%A7%D9%84%D8%AA%D9%85%D9%88%D8%B1%20%D8%A7%D9%84%D9%81%D8%A7%D8%AE%D8%B1%D8%A9%2031%2C900%20%D9%88%D9%88%D9%86" target="_blank" rel="noopener">اطلب عرض الجمعة بالواتساب</a>
-    </div>
-  </div></section>
 
   <section class="trending" aria-label="الرائج الآن في متجر وصل"><div class="wrap"><div class="trending-box">
     <h2>الرائج الآن 🔥</h2>
@@ -1251,10 +1224,6 @@
 </aside>
 
 
-<div class="new-toast" id="newToast" role="status" aria-live="polite">
-  <h3>وصل حديثًا إلى متجر وصل</h3>
-  <p>منتجات عناية كورية ومواد غذائية جديدة صارت في الواجهة الآن. شوفها قبل ما تخلص الكمية.</p>
-  <div class="row"><button class="btn btn-green" id="newToastView" type="button">شوف الجديد</button><button class="btn btn-ghost" id="newToastClose" type="button">إغلاق</button></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1922,9 +1891,6 @@
       });
       box.appendChild(b);
     });
-    var fri = document.getElementById("menuFridayLink");
-    var friSec = document.getElementById("fridayOffer");
-    if (fri && friSec) fri.style.display = friSec.hidden ? "none" : "";
   }
   function openMenu(){
     renderMenuCats();
@@ -2209,41 +2175,6 @@
   })();
 
 
-  /* ---------- Friday offer (Thu+Fri Asia/Seoul, ?friday=1 to preview) ---------- */
-  (function(){
-    var box = document.getElementById("fridayOffer");
-    if (!box) return;
-    var forced = /[?&]friday=1(?:&|$)/.test(location.search);
-    function kstParts(d){
-      var parts = new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Seoul",weekday:"short"}).format(d);
-      return parts; /* Thu / Fri / ... */
-    }
-    function target(){
-      var now = new Date();
-      var wd = kstParts(now);
-      if (!forced && wd !== "Thu" && wd !== "Fri") return null;
-      /* KST = UTC+9, no DST: build Friday 23:59:59 KST in UTC */
-      var kstNow = new Date(now.getTime() + 9*3600*1000);
-      var addDays = (wd === "Thu") ? 1 : 0;
-      if (forced && wd !== "Thu" && wd !== "Fri") addDays = (5 - kstNow.getUTCDay() + 7) % 7;
-      var t = Date.UTC(kstNow.getUTCFullYear(), kstNow.getUTCMonth(), kstNow.getUTCDate() + addDays, 23-9, 59, 59);
-      if (t <= now.getTime()) t += 7*24*3600*1000;
-      return t;
-    }
-    var end = target();
-    if (!end) return;
-    box.hidden = false;
-    function pad(n){ return (n < 10 ? "0" : "") + n; }
-    function tick(){
-      var diff = Math.max(0, end - Date.now());
-      var sec = Math.floor(diff/1000);
-      document.getElementById("cdDays").textContent = Math.floor(sec/86400);
-      document.getElementById("cdHours").textContent = pad(Math.floor(sec%86400/3600));
-      document.getElementById("cdMins").textContent = pad(Math.floor(sec%3600/60));
-      document.getElementById("cdSecs").textContent = pad(sec%60);
-    }
-    tick(); setInterval(tick, 1000);
-  })();
 
   /* ---------- cart ---------- */
   var cart = new Map(); /* id -> qty */
@@ -2373,19 +2304,6 @@
         document.getElementById("products").scrollIntoView({ behavior:"smooth" });
       });
     });
-    var nt = document.getElementById("newToast");
-    function hideNew(){ nt.classList.remove("show"); try { sessionStorage.setItem("wasl_new_seen","1"); } catch(e){} }
-    document.getElementById("newToastClose").addEventListener("click", hideNew);
-    document.getElementById("newToastView").addEventListener("click", function(){
-      hideNew();
-      var btn = document.querySelector('#cats [data-cat="care"]');
-      if (btn) btn.click();
-      document.getElementById("products").scrollIntoView({ behavior:"smooth" });
-    });
-    var seen = false;
-    try { seen = sessionStorage.getItem("wasl_new_seen") === "1"; } catch(e){}
-    if (!seen) setTimeout(function(){ nt.classList.add("show"); }, 1200);
-    setTimeout(hideNew, 14000);
   })();
 
   document.getElementById("copyAddr").addEventListener("click", function(){
@@ -3515,11 +3433,9 @@
     "تصفح العطور":"Browse perfumes","في واجهة المتجر":"in the storefront",
     "جملة 12 حبة+":"Wholesale 12+","للتمور والعطور":"for dates & perfumes","طلب واتساب":"WhatsApp order",
     "عربي وكوري":"Arabic & Korean","منتجات أصلية مختارة":"selected authentic products",
-    "عرض الجمعة 🌙":"Friday Offer 🌙",
     "سلة التمور الفاخرة: خلاص 1 كيلو + عجوة المدينة 500غ + مجدول وسط 500غ":"Luxury dates basket: Khalas 1kg + Madinah Ajwa 500g + Medium Medjool 500g",
     "ومرّ علينا في المحل: تذوق عند الباب.":"Visit us in store: tasting at the door.",
     "يوم":"days","ساعة":"hours","دقيقة":"mins","ثانية":"secs",
-    "اطلب عرض الجمعة بالواتساب":"Order the Friday offer on WhatsApp",
     "الرائج الآن 🔥":"Trending now 🔥","التمور الفاخرة":"Luxury dates","العناية الكورية":"Korean skincare",
     "تسوق حسب القسم":"Shop by category","التمور":"Dates","رز ومواد غذائية":"Rice & food","جينسنغ وهدايا":"Ginseng & gifts",
     "عروض وصل":"Wasl offers","جديد":"New","سلة التمور":"Dates basket","سلة التمور الفاخرة":"Luxury dates basket",
@@ -3566,12 +3482,11 @@
     "العنوان داخل كوريا (اختياري)":"Address in Korea (optional)",
     "إتمام الطلب بالواتساب":"Checkout on WhatsApp",
     "سنؤكد لك المجموع قبل الدفع — لا دفع داخل الموقع.":"We confirm the total before payment — no payment on the website.",
-    "وصل حديثًا إلى متجر وصل":"New at Wasl Store",
     "منتجات عناية كورية ومواد غذائية جديدة صارت في الواجهة الآن. شوفها قبل ما تخلص الكمية.":"New Korean skincare and food products are now in store. See them before they sell out.",
-    "شوف الجديد":"See what's new","إغلاق":"Close","🔒 لوحة التحكم":"🔒 Dashboard",
+    "إغلاق":"Close","🔒 لوحة التحكم":"🔒 Dashboard",
     "العطور":"Perfumes","و":"W","₩ وون":"₩ KRW","ر.س SAR":"SAR",
     "منتجات أصلية 100% · متجر وصل يونسو":"100% original products · Wasl Store Yeonsu",
-    "عرض الجمعة":"Friday offer","الإعدادات":"Settings","العملة":"Currency","اللغة":"Language",
+    "الإعدادات":"Settings","العملة":"Currency","اللغة":"Language",
     "تواصل بالواتساب":"Contact on WhatsApp",
     "عمارة المسجد الباكستاني · الدور الثاني · يونسو، إنشون":"Pakistani Mosque Building · 2nd Floor · Yeonsu, Incheon",
     "كل المنتجات":"All products","الفلتر":"Filter","ترتيب:":"Sort:","المميز":"Featured",
@@ -3585,8 +3500,7 @@
     "ابحث عن تمر، رز، عطر، عناية كورية…":"Search dates, rice, perfume, Korean skincare…",
     "البحث في المنتجات":"Search products","أقسام الموقع":"Site sections","فتح سلة التسوق":"Open cart",
     "عروض متجر وصل المميزة":"Wasl Store featured offers","الشريحة السابقة":"Previous slide","الشريحة التالية":"Next slide",
-    "شرائح العروض":"Offer slides","مزايا متجر وصل":"Wasl Store benefits","عرض الجمعة في متجر وصل":"Friday offer at Wasl Store",
-    "الوقت المتبقي لعرض الجمعة":"Time left for the Friday offer","الرائج الآن في متجر وصل":"Trending now at Wasl Store",
+    "شرائح العروض":"Offer slides","مزايا متجر وصل":"Wasl Store benefits","الرائج الآن في متجر وصل":"Trending now at Wasl Store",
     "أقسام المتجر":"Store categories","عروض متجر وصل":"Wasl Store offers","أقسام المنتجات":"Product categories",
     "ماركات العناية الكورية":"Korean skincare brands","خدمات متجر وصل":"Wasl Store services",
     "التنقل السريع":"Quick navigation","إغلاق السلة":"Close cart","اسمك":"Your name",
