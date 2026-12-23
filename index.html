@@ -585,6 +585,41 @@
   [dir="ltr"] .addr .ko{text-align:left}
   [dir="ltr"] .a-table th,[dir="ltr"] .a-table td{text-align:left}
   @media (max-width:640px){.cur-select{height:38px;font-size:.8rem}.lang-btn{height:38px;min-width:46px}}
+
+  /* ===== Noore-style: sticky header compact + product detail ===== */
+  header.site{position:sticky;top:0;z-index:60;transition:box-shadow .2s}
+  header.site.scrolled{box-shadow:0 10px 28px rgba(7,39,29,.35)}
+  header.site.scrolled .header-in{padding-top:8px;padding-bottom:8px}
+  header.site.scrolled .brand-mark{width:38px;height:38px;font-size:1.15rem}
+  .trust-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+  .trust-row>span{background:#eef5e6;border:1px solid #cfe0c8;color:#0c3b2e;border-radius:12px;padding:9px 6px;text-align:center;font-weight:800;font-size:.82rem;line-height:1.4}
+  .m-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none;position:sticky;top:0;background:var(--surface);z-index:2}
+  .m-tabs button{flex:none;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:800;font-size:.9rem;min-height:40px}
+  .m-tabs button[aria-selected="true"]{background:#0c3b2e;color:#f0d99a;border-color:#0c3b2e}
+  .m-panel{display:none;padding:2px 0 8px;line-height:1.75}
+  .m-panel.on{display:block}
+  .m-panel ul,.m-panel ol{margin:6px 0;padding-inline-start:22px}
+  .m-panel li{margin:4px 0}
+  .m-note{color:var(--muted);font-size:.85rem}
+  .info-grid{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin:6px 0}
+  .info-grid dt{font-weight:800;color:#0c3b2e}
+  .info-grid dd{margin:0}
+  .faq-item{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;background:#fffdf7}
+  .faq-item b{display:block;color:#0c3b2e}
+  .routine{border:1.5px solid var(--gold-soft);background:#fdf6e3;border-radius:16px;padding:14px;margin:16px 0 6px}
+  .routine h4{margin:0 0 10px;color:#0c3b2e;font-size:1.05rem}
+  .routine-item{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0;cursor:pointer}
+  .routine-item img{width:52px;height:52px;object-fit:contain;border-radius:9px;background:#f8f3e6;flex:none}
+  .routine-item .r-name{flex:1;font-weight:700;font-size:.92rem;line-height:1.45}
+  .routine-item .r-price{font-weight:800;color:#0c3b2e;white-space:nowrap}
+  .routine-item input{width:20px;height:20px;accent-color:#0c3b2e;flex:none}
+  .routine-add{width:100%;margin-top:10px}
+  .m-sticky{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;gap:12px;background:rgba(255,253,247,.97);border-top:2px solid var(--gold-soft);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px rgba(12,59,46,.14);backdrop-filter:blur(6px)}
+  .m-sticky .s-info{flex:1;min-width:0}
+  .m-sticky .s-name{font-weight:800;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m-sticky .s-price{font-weight:800;color:#0c3b2e;font-size:1.08rem}
+  .m-sticky .btn{flex:none;border-radius:999px;padding-inline:22px}
+  @media (max-width:640px){.trust-row>span{font-size:.74rem;padding:8px 3px}.m-sticky{padding-inline:12px}.m-sticky .btn{padding-inline:16px}}
 </style>
 <link rel="manifest" href="manifest.json" />
 <meta name="theme-color" content="#0f3d27" />
@@ -2031,6 +2066,267 @@
     "@media (max-width:640px){.a-form{grid-template-columns:1fr}.a-table{font-size:.84rem}}";
   document.head.appendChild(adminCSS);
 
+
+  /* ===== Noore-style detailed product explanation ===== */
+  function prodType(p){
+    var x = ((p.name||"") + " " + (p.keys||"") + " " + (NAME_EN[p.id]||"")).toLowerCase();
+    function has(){ for (var i=0;i<arguments.length;i++) if (x.indexOf(arguments[i]) !== -1) return true; return false; }
+    if (p.cat === "dates") return "dates";
+    if (p.cat === "perfumes") return "perfume";
+    if (p.cat === "ginseng") return has("كولاجين","collagen") ? "collagen" : "ginseng";
+    if (p.cat === "food"){
+      if (has("رز","rice","بسمتي")) return "rice";
+      if (has("شاي","tea")) return "tea";
+      if (has("جبن","فيتا","قشطة","feta","qishta")) return "dairy";
+      return "food";
+    }
+    if (has("واقي شمس","sunscreen","sun ","tone-up sun","cc cream")) return "sunscreen";
+    if (has("ماسك يدين","hand mask")) return "handmask";
+    if (has("ماسك","mask")) return "mask";
+    if (has("زيت شفاه","lip oil")) return "lipoil";
+    if (has("عين","eye")) return "eye";
+    if (has("للشعر","grow:turn","growturn")) return "hair";
+    if (has("زيت تنظيف","cleansing oil","بلسم تنظيف","grinding balm","cleansing balm")) return "oil";
+    if (has("بودرة تنظيف","enzyme powder")) return "powder";
+    if (has("غسول","رغوة","cleanser","foam")) return "cleanser";
+    if (has("تونر","toner")) return "toner";
+    if (has("بخاخ","mist")) return "mist";
+    if (has("طقم","set","trio","kit")) return "set";
+    if (has("لوشن","مستحلب","lotion","emulsion")) return "lotion";
+    if (has("سيروم","أمبولة","serum","ampoule","إيسنس","essence","ريدل","reedle")) return "serum";
+    if (has("كريم","بلسم","cream","balm","جل","gel")) return "cream";
+    return "care";
+  }
+  var TYPE_LABEL = {
+    dates:["تمر","Dates"], perfume:["عطر","Perfume"], ginseng:["جينسنغ","Ginseng"], collagen:["كولاجين","Collagen"],
+    rice:["رز","Rice"], tea:["شاي","Tea"], dairy:["ألبان وأجبان","Dairy"], food:["مواد غذائية","Food"],
+    sunscreen:["واقي شمس","Sunscreen"], handmask:["ماسك يدين","Hand mask"], mask:["ماسك","Mask"],
+    lipoil:["زيت شفاه","Lip oil"], eye:["عناية بالعين","Eye care"], hair:["عناية بالشعر","Hair care"],
+    oil:["منظف زيتي / بلسم تنظيف","Cleansing oil / balm"], powder:["بودرة تنظيف","Cleansing powder"],
+    cleanser:["غسول","Cleanser"], toner:["تونر","Toner"], mist:["بخاخ ترطيب","Hydrating mist"],
+    set:["طقم عناية","Skincare set"], lotion:["لوشن / مستحلب","Lotion / emulsion"],
+    serum:["سيروم / أمبولة","Serum / ampoule"], cream:["كريم / بلسم","Cream / balm"], care:["عناية بالبشرة","Skincare"]
+  };
+  function brandOf(p){
+    var x = ((p.name||"") + " " + (NAME_EN[p.id]||"") + " " + (p.keys||"")).toLowerCase();
+    var brands = ["Beauty of Joseon","SKIN1004","medicube","Dr.Althea","ANUA","COSRX","PURITO","REJURAN","ROUND LAB","EQQUAL BERRY","BIODANCE","AXIS-Y","SOME BY MI","AESTURA","SULWHASOO","ILLIYOON","ONGREDIENTS","TENZERO","Celimax","MEDIPEEL","beplain","VT","TIRTIR","Arencia","RONAS","Centellian24","Kissera","Jigott","Jant Blanc","Yedam Yun Bit","3W","Jung Kwan Jang","lilyeve","SUNGBOON EDITOR","O.TWENTYONE","Dr.Melaxin","ZAIQA","Kasih","Shan","Vital","Alghazaleen","Date Crown","Madinah Delights","Gold Medal","Ferdaus","National","Bestow","Obour Land","BI-ES","Dorall"];
+    for (var i=0;i<brands.length;i++) if (x.indexOf(brands[i].toLowerCase()) !== -1) return brands[i];
+    return t("متجر وصل","Wasl Store");
+  }
+  function ingredientsOf(p){
+    var x = ((p.name||"") + " " + (p.keys||"") + " " + (NAME_EN[p.id]||"")).toLowerCase();
+    var map = [
+      [["سنتيلا","centella"],["سنتيلا أسياتيكا","Centella Asiatica"]],
+      [["pdrn"],["PDRN","PDRN"]],
+      [["نياسيناميد","niacinamide"],["نياسيناميد","Niacinamide"]],
+      [["txa","ترانيكساميك","tranex"],["حمض الترانيكساميك TXA","Tranexamic Acid (TXA)"]],
+      [["أزيليك","azelaic"],["حمض الأزيليك","Azelaic Acid"]],
+      [["ريتينال","retinal"],["ريتينال","Retinal"]],
+      [["ريتينول","retinol"],["ريتينول","Retinol"]],
+      [["باكوتشيول","bakuchiol"],["باكوتشيول","Bakuchiol"]],
+      [["فيتامين سي","vitamin c","يوجا","yuja"],["فيتامين سي","Vitamin C"]],
+      [["هيالورونيك","hyaluronic","hyaltoin"],["حمض الهيالورونيك","Hyaluronic Acid"]],
+      [["سيراميد","ceramide"],["سيراميد","Ceramide"]],
+      [["بانثينول","panthenol"],["بانثينول","Panthenol"]],
+      [["ببتيد","peptide"],["ببتيدات","Peptides"]],
+      [["egf"],["EGF","EGF"]],
+      [["كولاجين","collagen"],["كولاجين","Collagen"]],
+      [["حلزون","snail"],["موسين الحلزون","Snail Mucin"]],
+      [["صبار","aloe"],["صبار","Aloe Vera"]],
+      [["هارتليف","heartleaf"],["هارتليف","Heartleaf"]],
+      [["شجرة الشاي","tea tree"],["شجرة الشاي","Tea Tree"]],
+      [["سيكا","cica"],["سيكا","Cica"]],
+      [["بروبيوتيك","probiotics"],["بروبيوتيك","Probiotics"]],
+      [["أرز","rice"],["مستخلص الأرز","Rice Extract"]],
+      [["بتولا","birch"],["عصارة البتولا","Birch Juice"]],
+      [["خيزران","bamboo"],["خيزران","Bamboo"]],
+      [["فول المونغ","mung bean"],["فول المونغ","Mung Bean"]],
+      [["كوجيك","kojic"],["حمض الكوجيك","Kojic Acid"]],
+      [["ساليسيليك","salicylic"],["حمض الساليسيليك","Salicylic Acid"]],
+      [["أحماض","aha","bha","pha"],["أحماض AHA/BHA/PHA","AHA/BHA/PHA"]],
+      [["عسل","honey"],["عسل","Honey"]],
+      [["جينسنغ","ginseng"],["جينسنغ","Ginseng"]],
+      [["رمان","pomegranate"],["رمان","Pomegranate"]],
+      [["كافيار","caviar"],["كافيار","Caviar"]],
+      [["أعشاب البحر","sea kelp"],["أعشاب البحر","Sea Kelp"]],
+      [["ماكغيولي","makgeolli"],["ماكغيولي","Makgeolli"]],
+      [["طين","mud"],["طين","Clay"]],
+      [["حرير","silk"],["حرير","Silk"]]
+    ];
+    var out = [];
+    map.forEach(function(m){
+      for (var i=0;i<m[0].length;i++) if (x.indexOf(m[0][i]) !== -1){ out.push(t(m[1][0], m[1][1])); break; }
+    });
+    if (!out.length){
+      var ty = prodType(p);
+      if (ty === "dates") out = [t("تمر طبيعي","Natural dates")];
+      else if (ty === "rice") out = [t("أرز بسمتي","Basmati rice")];
+      else if (ty === "tea") out = [t("أوراق شاي","Tea leaves")];
+      else if (ty === "perfume") out = [t("تركيبة عطرية (راجع العبوة)","Fragrance composition (see packaging)")];
+      else if (p.cat === "food") out = [t("راجع ملصق العبوة","See package label")];
+      else out = [t("راجع ملصق العبوة لقائمة المكونات","See packaging for the ingredient list")];
+    }
+    return out.slice(0,6);
+  }
+  var USAGE = {
+    cleanser:[["بلّل وجهك بماء فاتر.","Wet your face with lukewarm water."],["ضع كمية صغيرة ودلّك بلطف بحركات دائرية.","Apply a small amount and massage gently in circles."],["اشطف جيدًا وجفف بالتربيت، صباحًا ومساءً.","Rinse well and pat dry, morning and evening."]],
+    oil:[["على بشرة جافة، دلّك كمية مناسبة لإذابة المكياج وواقي الشمس.","On dry skin, massage to melt makeup and sunscreen."],["أضف قليل ماء حتى يتحول لمستحلب حليبي.","Add a little water until it turns milky."],["اشطف، ثم أكمل بغسول مائي عند الحاجة. مساءً.","Rinse, then follow with a water cleanser if needed. Evening."]],
+    powder:[["ضع قليلًا من البودرة على يد مبللة واصنع رغوة.","Put a little powder on wet hands and lather."],["دلّك الوجه بلطف بدون فرك قوي.","Massage gently without harsh scrubbing."],["اشطف بالماء الفاتر. 2–3 مرات أسبوعيًا أو حسب تحمل بشرتك.","Rinse with lukewarm water. 2–3 times a week or as tolerated."]],
+    toner:[["بعد الغسول، ضع التونر على راحة اليد أو قطنة.","After cleansing, apply toner with hands or cotton."],["ربّت بلطف حتى يمتص.","Pat gently until absorbed."],["أكمل بالسيروم ثم الكريم. صباحًا ومساءً.","Follow with serum then cream. Morning and evening."]],
+    serum:[["بعد التونر، ضع 2–3 قطرات على الوجه والرقبة.","After toner, apply 2–3 drops to face and neck."],["ربّت بلطف حتى يمتص تمامًا.","Pat gently until fully absorbed."],["اختم بكريم مرطب، وواقي شمس صباحًا.","Seal with moisturizer, and sunscreen in the morning."]],
+    cream:[["ضع كمية بحجم حبة بازلاء على الوجه والرقبة.","Apply a pea-sized amount to face and neck."],["وزّع بحركات لأعلى حتى يمتص.","Spread upward until absorbed."],["آخر خطوة بالروتين، صباحًا ومساءً.","Last step of your routine, morning and evening."]],
+    lotion:[["بعد السيروم، ضع طبقة خفيفة على الوجه والجسم عند الحاجة.","After serum, apply a light layer to face and body if needed."],["دلّك بلطف حتى يمتص.","Massage gently until absorbed."],["صباحًا ومساءً، وأعد وضعه عند الجفاف.","Morning and evening; reapply when dry."]],
+    sunscreen:[["آخر خطوة صباحًا، قبل الخروج بـ15 دقيقة.","Last morning step, 15 minutes before going out."],["ضع كمية كافية (قاعدة الإصبعين للوجه).","Apply enough (two-finger rule for the face)."],["أعد وضعه كل ساعتين عند التعرض المباشر للشمس.","Reapply every two hours in direct sun."]],
+    mask:[["بعد الغسول والتونر، ضع الماسك على الوجه.","After cleansing and toner, place the mask on your face."],["اتركه 10–20 دقيقة ثم أزله.","Leave for 10–20 minutes, then remove."],["ربّت على الباقي حتى يمتص، بدون شطف.","Pat in the remainder; do not rinse."]],
+    handmask:[["اغسل يديك وجففهما، ثم البس قفاز الماسك.","Wash and dry hands, then wear the mask gloves."],["اتركه 15–20 دقيقة.","Leave for 15–20 minutes."],["أزله ودلّك الباقي حتى يمتص.","Remove and massage in the remainder."]],
+    mist:[["رش من مسافة 20 سم تقريبًا على الوجه.","Spray from about 20 cm from the face."],["ربّت بلطف أو اتركه يمتص.","Pat gently or let it absorb."],["استخدمه خلال اليوم عند الحاجة للترطيب.","Use during the day whenever hydration is needed."]],
+    eye:[["ضع كمية صغيرة جدًا حول العين بإصبع البنصر.","Apply a tiny amount around the eyes with your ring finger."],["ربّت بلطف بدون شدّ الجلد.","Pat gently without pulling the skin."],["صباحًا ومساءً قبل الكريم.","Morning and evening before cream."]],
+    lipoil:[["ضع طبقة على الشفاه عند الحاجة.","Apply a layer to the lips as needed."],["أعد وضعه خلال اليوم للترطيب واللمعة.","Reapply during the day for moisture and shine."]],
+    hair:[["ضع على فروة رأس نظيفة وجافة تقريبًا.","Apply to a clean, mostly dry scalp."],["دلّك بالفرشاة أو أطراف الأصابع.","Massage with the brush or fingertips."],["لا يُشطف، واستخدمه حسب تعليمات العبوة.","Leave on; use as directed on the packaging."]],
+    set:[["ابدأ بالغسول ثم التونر.","Start with the cleanser, then toner."],["أكمل بالسيروم أو الإيسنس.","Follow with serum or essence."],["اختم بالكريم، وواقي شمس صباحًا.","Finish with cream, and sunscreen in the morning."]],
+    dates:[["يُقدَّم مع القهوة العربية أو الشاي.","Serve with Arabic coffee or tea."],["يُحفظ في مكان بارد وجاف، وبالثلاجة بعد الفتح لفترة أطول.","Store cool and dry; refrigerate after opening for longer."]],
+    rice:[["اغسل الرز وانقعه 20–30 دقيقة.","Wash and soak the rice 20–30 minutes."],["اطبخه بالماء والملح حسب وصفتك (كبسة، مندي، أبيض).","Cook with water and salt to your recipe (kabsa, mandi, plain)."]],
+    tea:[["ضع الشاي في ماء مغلي واتركه ينقع دقائق.","Steep in boiling water for a few minutes."],["قدّمه ساخنًا مع التمر أو الحلويات.","Serve hot with dates or sweets."]],
+    dairy:[["يُحفظ بالثلاجة ويُستهلك قبل تاريخ الانتهاء على العبوة.","Keep refrigerated and use before the date on the pack."],["قدّمه مع الفطور أو السلطات أو الحلويات حسب النوع.","Serve with breakfast, salads or desserts as suitable."]],
+    food:[["استخدمه حسب وصفتك اليومية.","Use in your daily recipes."],["احفظه مغلقًا في مكان بارد وجاف بعيدًا عن الرطوبة.","Keep sealed in a cool, dry place away from moisture."]],
+    perfume:[["رش على نقاط النبض: الرقبة والمعصمين.","Spray on pulse points: neck and wrists."],["لا تفرك المعصمين بعد الرش حتى يثبت العطر.","Do not rub wrists after spraying, to keep the scent."]],
+    ginseng:[["يُستخدم حسب تعليمات العبوة.","Use as directed on the packaging."],["يُحفظ في مكان بارد وجاف بعيدًا عن الشمس.","Store cool and dry, away from sunlight."]],
+    collagen:[["يُؤخذ حسب تعليمات العبوة.","Take as directed on the packaging."],["يُحفظ في مكان بارد وجاف.","Store in a cool, dry place."]],
+    care:[["ضع كمية مناسبة على بشرة نظيفة.","Apply a suitable amount to clean skin."],["ربّت بلطف حتى يمتص، صباحًا ومساءً.","Pat gently until absorbed, morning and evening."]]
+  };
+  function skinTypeOf(p){
+    var x = ((p.name||"") + " " + (p.keys||"") + " " + (NAME_EN[p.id]||"")).toLowerCase();
+    function has(){ for (var i=0;i<arguments.length;i++) if (x.indexOf(arguments[i]) !== -1) return true; return false; }
+    if (p.cat !== "care") return "";
+    if (has("أزيليك","azelaic","هارتليف","heartleaf","شجرة الشاي","tea tree","ساليسيليك","salicylic","معجزة","miracle","مسام","pore")) return t("الدهنية والمعرضة للحبوب","Oily / blemish-prone");
+    if (has("سنتيلا","centella","سيكا","cica","حساس","sensitive","بدون عطر","unscented","345","147")) return t("الحساسة والمتهيجة","Sensitive / irritated");
+    if (has("سيراميد","ceramide","أتوبارير","atobarrier","حاجز","barrier","جافة","dry")) return t("الجافة والحساسة","Dry / sensitive");
+    if (has("نياسيناميد","niacinamide","بقع","dark spot","تفتيح","brightening")) return t("جميع الأنواع، خاصة البقع","All types, especially spots");
+    return t("جميع أنواع البشرة","All skin types");
+  }
+  function usageTimeOf(p){
+    var ty = prodType(p);
+    if (ty === "sunscreen") return t("صباحًا","Morning");
+    if (ty === "oil" || ty === "mask" || ty === "handmask" || ty === "powder") return t("مساءً غالبًا","Mostly evening");
+    var x = ((p.name||"") + " " + (NAME_EN[p.id]||"")).toLowerCase();
+    if (x.indexOf("ريتين") !== -1 || x.indexOf("retin") !== -1 || x.indexOf("ليلي") !== -1 || x.indexOf("overnight") !== -1) return t("مساءً فقط","Evening only");
+    if (p.cat === "care") return t("صباحًا ومساءً","Morning & evening");
+    return "";
+  }
+  function benefitBullets(p){
+    var ty = prodType(p), b = [benefitText(p)];
+    if (p.cat === "care"){
+      b.push(t("خطوة سهلة تناسب الروتين اليومي بدون تعقيد.","An easy step that fits a simple daily routine."));
+      if (ty === "sunscreen") b.push(t("يُستخدم آخر خطوة صباحًا قبل المكياج أو الخروج.","Use as the last morning step before makeup or going out."));
+      else if (ty === "mask" || ty === "handmask") b.push(t("مناسب قبل المناسبات أو عند جفاف البشرة.","Great before occasions or when skin feels dry."));
+      else b.push(t("ابدأ بكمية صغيرة وراقب تحمل بشرتك أول أسبوع.","Start with a small amount and watch tolerance in week one."));
+    } else if (p.cat === "dates"){
+      b.push(t("مناسب للضيافة والهدايا مع القهوة العربية.","Suitable for hospitality and gifts with Arabic coffee."));
+    } else if (p.cat === "perfumes"){
+      b.push(t("مناسب للاستعمال اليومي والهدايا.","Suitable for daily wear and gifts."));
+    } else if (p.cat === "ginseng"){
+      b.push(t("من أشهر منتجات كوريا للهدايا.","One of Korea's well-known gift products."));
+    } else {
+      b.push(t("منتج عربي أصلي متوفر في متجر وصل بإنشون.","Authentic Arabic product available at Wasl Store, Incheon."));
+    }
+    return b;
+  }
+  function detailHTML(p){
+    var ty = prodType(p);
+    var tabs = [
+      ["benefits", t("الفوائد","Benefits")],
+      ["usage", t("طريقة الاستخدام","How to use")],
+      ["ingredients", t("المكونات الرئيسية","Key ingredients")],
+      ["info", t("معلومات المنتج","Product info")],
+      ["faq", t("أسئلة شائعة","FAQ")]
+    ];
+    var steps = (USAGE[ty] || USAGE.care).map(function(st){ return "<li>" + esc(t(st[0], st[1])) + "</li>"; }).join("");
+    var ings = ingredientsOf(p).map(function(i){ return "<li>" + esc(i) + "</li>"; }).join("");
+    var info = "";
+    function row(k, v){ if (v) info += "<dt>" + esc(k) + "</dt><dd>" + v + "</dd>"; }
+    row(t("الماركة","Brand"), esc(brandOf(p)));
+    row(t("النوع","Type"), esc(t(TYPE_LABEL[ty][0], TYPE_LABEL[ty][1])));
+    row(t("القسم","Category"), esc(catLabel(p.cat) || ""));
+    if (p.size) row(t("الحجم","Size"), sizeHTML(p, ""));
+    row(t("نوع البشرة","Skin type"), esc(skinTypeOf(p)));
+    row(t("وقت الاستخدام","When to use"), esc(usageTimeOf(p)));
+    if (p.cat === "care" || p.cat === "ginseng") row(t("بلد المنشأ","Origin"), esc(t("كوريا الجنوبية","South Korea")));
+    row(t("التوفر","Availability"), esc(p.stock === 0 ? t("نفدت الكمية حاليًا","Currently sold out") : t("متوفر في متجر وصل، إنشون","Available at Wasl Store, Incheon")));
+    var faqs = [
+      [t("هل المنتج أصلي؟","Is it authentic?"),
+       t("نعم، منتجاتنا أصلية من مصادرها، ونؤكد لك الطلب والمجموع بالواتساب قبل الدفع.","Yes, our products are authentic, and we confirm your order and total on WhatsApp before payment.")],
+      [t("كيف أستخدمه؟","How do I use it?"),
+       t("اتبع خطوات «طريقة الاستخدام» أعلاه، وراجع تعليمات العبوة دائمًا.","Follow the “How to use” steps above, and always check the packaging directions.")],
+      [t("كم حجم المنتج؟","What size is it?"),
+       p.size ? t("الحجم: ","Size: ") + prodSize(p) + "." : t("اسألنا بالواتساب وسنؤكد لك الحجم قبل الطلب.","Ask us on WhatsApp and we will confirm the size before ordering.")]
+    ];
+    return '<div class="trust-row">' +
+      "<span>✓ " + t("منتج أصلي","Authentic product") + "</span>" +
+      "<span>✓ " + t("تأكيد الطلب بالواتساب","WhatsApp order confirmation") + "</span>" +
+      "<span>✓ " + t("زورونا في المتجر","Visit us in store") + "</span></div>" +
+      '<div class="m-tabs" role="tablist">' + tabs.map(function(tb, i){
+        return '<button type="button" role="tab" data-mtab="' + tb[0] + '" aria-selected="' + (i === 0) + '">' + esc(tb[1]) + "</button>";
+      }).join("") + "</div>" +
+      '<section class="m-panel on" data-mpanel="benefits"><ul>' +
+        benefitBullets(p).map(function(b){ return "<li>" + esc(b) + "</li>"; }).join("") + "</ul></section>" +
+      '<section class="m-panel" data-mpanel="usage"><ol>' + steps + "</ol>" +
+        (p.cat === "care" ? '<p class="m-note">' + t("جرّب على منطقة صغيرة أولًا إذا كانت بشرتك حساسة، وتوقف عند أي تهيج.","Patch-test first if your skin is sensitive, and stop if irritation occurs.") + "</p>" : "") + "</section>" +
+      '<section class="m-panel" data-mpanel="ingredients"><ul>' + ings + "</ul>" +
+        '<p class="m-note">' + t("مكونات رئيسية مذكورة في اسم المنتج أو نوعه، وليست قائمة مكونات كاملة (INCI). راجع العبوة للقائمة الكاملة.","Key ingredients from the product name/type, not a full INCI list. See packaging for the full list.") + "</p></section>" +
+      '<section class="m-panel" data-mpanel="info"><dl class="info-grid">' + info + "</dl></section>" +
+      '<section class="m-panel" data-mpanel="faq">' + faqs.map(function(f){
+        return '<div class="faq-item"><b>' + esc(f[0]) + "</b>" + esc(f[1]) + "</div>";
+      }).join("") + "</section>";
+  }
+  function relatedOf(p){
+    var pool = PRODUCTS.filter(function(q){
+      return q.id !== p.id && q.cat === p.cat && q.price != null && q.stock !== 0;
+    });
+    var ty = prodType(p);
+    pool.sort(function(a, b){
+      var sa = (prodType(a) !== ty ? 0 : 2) + (isBest(a) ? 0 : 1);
+      var sb = (prodType(b) !== ty ? 0 : 2) + (isBest(b) ? 0 : 1);
+      return sa - sb;
+    });
+    return pool.slice(0, 2);
+  }
+  function routineHTML(p){
+    var rel = relatedOf(p);
+    if (!rel.length) return "";
+    var total = rel.reduce(function(s2, q){ return s2 + q.price; }, 0);
+    return '<div class="routine"><h4>' + t("أكملي روتينك","Complete your routine") + "</h4>" +
+      rel.map(function(q){
+        return '<label class="routine-item"><input type="checkbox" data-routine="' + q.id + '" checked />' +
+          (q.img ? '<img src="' + q.img + '" alt="' + esc(prodName(q)) + '" loading="lazy" decoding="async" />' : "") +
+          '<span class="r-name">' + esc(prodName(q)) + (q.size ? "<br />" + sizeHTML(q, "size") : "") + "</span>" +
+          '<span class="r-price num">' + fmt(q.price) + "</span></label>";
+      }).join("") +
+      '<button class="btn btn-green routine-add" type="button" data-routine-add>' +
+        t("أضف المحدد إلى السلة","Add selected to cart") + ' · <span class="num" data-routine-total>' + fmt(total) + "</span></button></div>";
+  }
+  function routineTotal(){
+    var sum = 0;
+    lb.querySelectorAll("[data-routine]:checked").forEach(function(cb){
+      var q = BY_ID[cb.getAttribute("data-routine")]; if (q && q.price != null) sum += q.price;
+    });
+    var el = lb.querySelector("[data-routine-total]");
+    if (el) el.textContent = fmt(sum);
+    var btn = lb.querySelector("[data-routine-add]");
+    if (btn) btn.disabled = sum === 0;
+    return sum;
+  }
+  function stickyBarHTML(p){
+    var action;
+    if (p.price != null && p.stock !== 0)
+      action = '<button class="btn btn-wa" type="button" data-lb-add>' + t("أضف إلى السلة","Add to cart") + "</button>";
+    else if (p.price != null)
+      action = '<button class="btn btn-ghost" type="button" disabled>' + t("نفدت الكمية","Sold out") + "</button>";
+    else
+      action = '<a class="btn btn-wa" target="_blank" rel="noopener" href="' + WA + '?text=' + encodeURIComponent(LANG === "en" ? "Hello, I'd like to ask about " + prodName(p) + " at Wasl Store." : "السلام عليكم، أستفسر عن " + p.name + " في متجر وصل.") + '">' + t("اسأل بالواتساب","Ask on WhatsApp") + "</a>";
+    return '<div class="m-sticky"><div class="s-info"><div class="s-name">' + esc(prodName(p)) + "</div>" +
+      '<div class="s-price num">' + (p.price != null ? fmt(p.price) : t("السعر يُؤكد بالواتساب","Price on WhatsApp")) + "</div></div>" + action + "</div>";
+  }
+
   /* ----- lightbox ----- */
   var lb = document.createElement("div");
   lb.className = "modal-bg"; lb.id = "lightbox";
@@ -2060,7 +2356,9 @@
           '<button class="btn btn-wa" type="button" data-lb-add style="width:100%">' + t('أضف إلى السلة','Add to cart') + '</button>'
         : '<a class="btn btn-wa" style="width:100%;display:block;text-align:center" target="_blank" rel="noopener" href="' + WA + '?text=' + encodeURIComponent(LANG === "en" ? "Hello, I'd like to ask about " + prodName(p) + " at Wasl Store." : "السلام عليكم، أستفسر عن " + p.name + " في متجر وصل.") + '">' + t('اسأل بالواتساب','Ask on WhatsApp') + '</a>') +
       '<button class="btn btn-ghost m-share" type="button" data-share="' + p.id + '">↗ ' + t('مشاركة المنتج','Share product') + '</button>' +
-      '</div>';
+      detailHTML(p) + routineHTML(p) +
+      '</div>' + stickyBarHTML(p);
+    var mBox = lb.querySelector(".modal-box"); if (mBox) mBox.scrollTop = 0;
     if (!lb.classList.contains("open")){
       try { history.pushState({ waslLightbox: id }, "", "#product-" + id); } catch(e){}
     }
@@ -2080,11 +2378,34 @@
     if (e.target === lb || e.target.closest("[data-lb-close]")) closeLightbox();
     else if (e.target.closest("[data-lb-inc]")){ lbQty++; document.getElementById("lbQty").textContent = lbQty; }
     else if (e.target.closest("[data-lb-dec]")){ lbQty = Math.max(1, lbQty - 1); document.getElementById("lbQty").textContent = lbQty; }
+    else if (e.target.closest("[data-mtab]")){
+      var tabBtn = e.target.closest("[data-mtab]");
+      lb.querySelectorAll("[data-mtab]").forEach(function(b){ b.setAttribute("aria-selected", b === tabBtn ? "true" : "false"); });
+      lb.querySelectorAll("[data-mpanel]").forEach(function(pn){ pn.classList.toggle("on", pn.getAttribute("data-mpanel") === tabBtn.getAttribute("data-mtab")); });
+    }
+    else if (e.target.closest("[data-routine-add]")){
+      var added = 0;
+      lb.querySelectorAll("[data-routine]:checked").forEach(function(cb){
+        var rid = cb.getAttribute("data-routine");
+        cart.set(rid, (cart.get(rid) || 0) + 1); added++;
+      });
+      if (added){ updateCart(); closeLightbox(); toast(t("أُضيفت منتجات الروتين إلى السلة","Routine products added to cart")); }
+    }
     else if (e.target.closest("[data-lb-add]")){
       cart.set(lbId, (cart.get(lbId) || 0) + lbQty);
       updateCart(); closeLightbox(); toast(t("أُضيف إلى السلة","Added to cart"));
     }
   });
+  lb.addEventListener("change", function(e){
+    if (e.target.closest && e.target.closest("[data-routine]")) routineTotal();
+  });
+  (function(){
+    var hdr = document.querySelector("header.site");
+    if (!hdr) return;
+    function onScroll(){ hdr.classList.toggle("scrolled", window.scrollY > 24); }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  })();
   catalogEl.addEventListener("click", function(e){
     if (e.target.closest("[data-add],[data-share],.ask-btn,a,button")) return;
     var card = e.target.closest("[data-view]");
