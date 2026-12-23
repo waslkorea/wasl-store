@@ -9,7 +9,7 @@
 <title>متجر وصل | تمر ورز وعطور في إنشون، كوريا</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet" />
 <style>
   :root{
     --bg:#f6f1e6; --surface:#fffdf7; --surface-2:#efe7d5;
@@ -620,6 +620,77 @@
   .m-sticky .s-price{font-weight:800;color:#0c3b2e;font-size:1.08rem}
   .m-sticky .btn{flex:none;border-radius:999px;padding-inline:22px}
   @media (max-width:640px){.trust-row>span{font-size:.74rem;padding:8px 3px}.m-sticky{padding-inline:12px}.m-sticky .btn{padding-inline:16px}}
+
+  /* ===== Noore-level luxury smoothness (original) ===== */
+  :root{--serif:"Amiri","Cormorant Garamond",Georgia,serif;--ease:cubic-bezier(.22,.8,.3,1)}
+  html[lang=en]{--serif:"Cormorant Garamond",Georgia,serif}
+  .hero h1,.slide h2,.sec-head h2,.lux-head h2,.modal-box h3,footer.site h3{font-family:var(--serif);letter-spacing:.01em}
+  .sec-head h2{font-size:clamp(1.7rem,3.4vw,2.15rem);font-weight:700}
+  .hero h1{font-size:clamp(2.1rem,5.6vw,3.4rem)}
+  section.block{padding-top:44px;padding-bottom:44px}
+  .sec-head{margin-bottom:22px;border-bottom:1px solid color-mix(in srgb,var(--gold) 45%,transparent);padding-bottom:12px}
+  .lux-eyebrow{display:block;text-transform:uppercase;letter-spacing:.32em;font-size:.72rem;font-weight:800;color:var(--gold);margin-bottom:8px}
+  .lux-head{text-align:center;max-width:640px;margin:0 auto 26px}
+  .lux-head h2{font-size:clamp(1.8rem,4vw,2.4rem);margin:0 0 8px;color:var(--green)}
+  .lux-head p{color:var(--muted);margin:0}
+  .lux-rule{width:64px;height:1px;background:var(--gold);margin:16px auto 0;position:relative}
+  .lux-rule::after{content:"◆";position:absolute;top:-9px;inset-inline-start:50%;transform:translateX(-50%);font-size:.55rem;color:var(--gold);background:var(--bg);padding:0 6px}
+  .reveal{transition:opacity .8s var(--ease),transform .8s var(--ease)}
+  .card{transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
+  .card:hover{transform:translateY(-6px)}
+  .card .ph{position:relative;background:linear-gradient(110deg,#f3ead2 30%,#fbf6e8 50%,#f3ead2 70%);background-size:200% 100%;animation:luxShimmer 1.6s linear infinite}
+  .card .ph img{opacity:0;transition:opacity .6s ease,transform .6s var(--ease)}
+  .card .ph img.loaded{opacity:1}
+  .card:hover .ph img{transform:scale(1.07)}
+  @keyframes luxShimmer{to{background-position:-200% 0}}
+  button,.btn,.cat,.concern-chip{transition:transform .18s var(--ease),background .25s ease,color .25s ease,box-shadow .25s ease}
+  button:active,.btn:active{transform:scale(.96)}
+  .modal-bg{opacity:0;transition:opacity .35s ease}
+  .modal-bg.open{opacity:1}
+  .modal-box{transform:translateY(34px);opacity:0;transition:transform .45s var(--ease),opacity .35s ease}
+  .modal-bg.open .modal-box{transform:none;opacity:1}
+  .m-panel.on{animation:luxFade .4s ease}
+  @keyframes luxFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  header.site{transition:box-shadow .35s ease}
+  header.site .header-in{transition:padding .35s var(--ease)}
+  .concern-chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .concern-chip{border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);background:var(--surface);color:var(--green);border-radius:999px;padding:11px 22px;font-weight:800;font-size:.98rem}
+  .concern-chip:hover{box-shadow:0 8px 22px rgba(12,59,46,.14);transform:translateY(-2px)}
+  .concern-chip[aria-pressed=true]{background:var(--green);color:#f0d99a;border-color:var(--green)}
+  .ritual-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .ritual-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:0 10px 34px rgba(12,59,46,.06)}
+  .ritual-card h3{font-family:var(--serif);font-size:1.55rem;margin:0 0 4px;color:var(--green)}
+  .ritual-card .r-sub{color:var(--muted);font-size:.92rem;margin-bottom:18px}
+  .r-step{display:flex;gap:14px;align-items:center;padding:11px 8px;border-radius:14px;cursor:pointer;border:0;background:none;width:100%;text-align:start;color:inherit}
+  .r-step:hover{background:var(--surface-2)}
+  .r-step .r-n{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-weight:800;font-family:var(--serif)}
+  .r-step img{width:52px;height:52px;object-fit:contain;border-radius:12px;background:#f8f3e6;flex:none}
+  .r-step .r-t{font-weight:800;font-size:.82rem;color:var(--gold);text-transform:uppercase;letter-spacing:.14em}
+  .r-step .r-name{font-weight:700;line-height:1.4}
+  .r-step .r-price{color:var(--muted);font-size:.88rem}
+  .why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .why-card{background:linear-gradient(160deg,#0c3b2e,#123f2c);color:#f3ead2;border:1px solid color-mix(in srgb,var(--gold) 60%,transparent);border-radius:20px;padding:26px 20px;text-align:center}
+  .why-card .w-ic{font-size:1.7rem;color:#e8cf8f;margin-bottom:10px}
+  .why-card h3{font-family:var(--serif);margin:0 0 6px;font-size:1.25rem;color:#f0d99a}
+  .why-card p{margin:0;font-size:.92rem;color:#dfe8dc;line-height:1.7}
+  .m-video{margin:20px 0 6px}
+  .m-video h4{font-family:var(--serif);font-size:1.3rem;margin:0 0 10px;color:var(--green)}
+  .video-facade{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:16px;overflow:hidden;padding:0;background:#0c3b2e}
+  .video-facade img{width:100%;height:100%;object-fit:cover;opacity:.92}
+  .video-facade .v-play{position:absolute;inset:0;display:grid;place-items:center}
+  .video-facade .v-play span{width:68px;height:68px;border-radius:50%;background:rgba(12,59,46,.88);border:1px solid #e8cf8f;color:#f0d99a;display:grid;place-items:center;font-size:1.5rem;transition:transform .3s var(--ease)}
+  .video-facade:hover .v-play span{transform:scale(1.1)}
+  .video-frame{width:100%;aspect-ratio:16/9;border:0;border-radius:16px}
+  .m-video .v-src{color:var(--muted);font-size:.82rem;margin-top:8px}
+  @media (max-width:760px){.ritual-grid{grid-template-columns:1fr}.why-grid{grid-template-columns:1fr 1fr}section.block{padding-top:32px;padding-bottom:32px}}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    html{scroll-behavior:auto}
+    .reveal{opacity:1;transform:none}
+    .card .ph{animation:none}
+    .card .ph img{opacity:1}
+    .modal-box{transform:none;opacity:1}
+  }
 </style>
 <link rel="manifest" href="manifest.json" />
 <meta name="theme-color" content="#0f3d27" />
@@ -779,6 +850,8 @@
   </section>
 
   <!-- toolbar -->
+  <section class="block" id="concernSec"><div class="wrap" id="concernBox"></div></section>
+  <section class="block" id="ritualSec"><div class="wrap" id="ritualBox"></div></section>
   <div class="toolbar" id="products">
     <div class="wrap">
       <div class="cats" id="cats" role="group" aria-label="أقسام المنتجات"></div>
@@ -838,6 +911,8 @@
     </div>
   </div></section>
 
+  <section class="block" id="whySec"><div class="wrap" id="whyBox"></div></section>
+
   <!-- how to order -->
   <section class="block" id="how">
     <div class="wrap">
@@ -893,6 +968,14 @@
       <details class="faq">
         <summary>أين يقع المتجر؟</summary>
         <p>في يونسو، إنشون: <span lang="ko">인천광역시 연수구 능허대로 187</span>. يمكنك نسخ العنوان من قسم «زورونا في إنشون» أعلاه.</p>
+      </details>
+      <details class="faq">
+        <summary>هل المنتجات أصلية؟</summary>
+        <p>نعم، منتجات العناية الكورية عندنا أصلية ومغلقة، وتقدر تشوفها بنفسك في المحل قبل الشراء.</p>
+      </details>
+      <details class="faq">
+        <summary>هل يوجد توصيل؟</summary>
+        <p>نتفق على التوصيل معك بالواتساب حسب منطقتك، راسلنا ونرتبها معك.</p>
       </details>
       <details class="faq">
         <summary>هل أدفع داخل الموقع؟</summary>
@@ -1400,7 +1483,7 @@
   });
 
   /* ---------- catalog rendering ---------- */
-  var state = { cat:"all", query:"" };
+  var state = { cat:"all", query:"", concern:null };
   var catalogEl = document.getElementById("catalog");
   var catsEl = document.getElementById("cats");
 
@@ -1409,7 +1492,7 @@
     b.type = "button"; b.className = "cat"; b.textContent = catLabel(c.id); b.setAttribute("data-cat", c.id);
     b.setAttribute("aria-pressed", c.id === state.cat ? "true" : "false");
     b.addEventListener("click", function(){
-      state.cat = c.id;
+      state.cat = c.id; state.concern = null; syncConcernChips();
       Array.prototype.forEach.call(catsEl.children, function(x){ x.setAttribute("aria-pressed","false"); });
       b.setAttribute("aria-pressed","true");
       render();
@@ -1433,6 +1516,7 @@
   });
 
   function matches(p){
+    if (state.concern && !concernMatch(p, state.concern)) return false;
     if (state.cat !== "all" && p.cat !== state.cat) return false;
     var q = norm(state.query);
     if (!q) return true;
@@ -1511,6 +1595,11 @@
     Array.prototype.forEach.call(catalogEl.querySelectorAll("[data-add]"), function(btn){
       btn.addEventListener("click", function(e){ e.stopPropagation(); addToCart(btn.getAttribute("data-add")); });
     });
+    Array.prototype.forEach.call(catalogEl.querySelectorAll(".card .ph img"), function(im){
+      if (im.complete && im.naturalWidth) im.classList.add("loaded");
+      im.addEventListener("error", function(){ im.classList.add("loaded"); });
+    });
+    if (typeof observeReveals === "function") observeReveals();
   }
 
   document.getElementById("searchInput").addEventListener("input", function(e){
@@ -2356,7 +2445,7 @@
           '<button class="btn btn-wa" type="button" data-lb-add style="width:100%">' + t('أضف إلى السلة','Add to cart') + '</button>'
         : '<a class="btn btn-wa" style="width:100%;display:block;text-align:center" target="_blank" rel="noopener" href="' + WA + '?text=' + encodeURIComponent(LANG === "en" ? "Hello, I'd like to ask about " + prodName(p) + " at Wasl Store." : "السلام عليكم، أستفسر عن " + p.name + " في متجر وصل.") + '">' + t('اسأل بالواتساب','Ask on WhatsApp') + '</a>') +
       '<button class="btn btn-ghost m-share" type="button" data-share="' + p.id + '">↗ ' + t('مشاركة المنتج','Share product') + '</button>' +
-      detailHTML(p) + routineHTML(p) +
+      videoHTML(p) + detailHTML(p) + routineHTML(p) +
       '</div>' + stickyBarHTML(p);
     var mBox = lb.querySelector(".modal-box"); if (mBox) mBox.scrollTop = 0;
     if (!lb.classList.contains("open")){
@@ -2378,6 +2467,15 @@
     if (e.target === lb || e.target.closest("[data-lb-close]")) closeLightbox();
     else if (e.target.closest("[data-lb-inc]")){ lbQty++; document.getElementById("lbQty").textContent = lbQty; }
     else if (e.target.closest("[data-lb-dec]")){ lbQty = Math.max(1, lbQty - 1); document.getElementById("lbQty").textContent = lbQty; }
+    else if (e.target.closest("[data-video]")){
+      var vf = e.target.closest("[data-video]");
+      var vid = vf.getAttribute("data-video");
+      var fr = document.createElement("iframe");
+      fr.className = "video-frame"; fr.allowFullscreen = true;
+      fr.setAttribute("allow","autoplay; encrypted-media; picture-in-picture");
+      fr.src = "https://www.youtube-nocookie.com/embed/" + vid + "?autoplay=1&rel=0";
+      vf.replaceWith(fr);
+    }
     else if (e.target.closest("[data-mtab]")){
       var tabBtn = e.target.closest("[data-mtab]");
       lb.querySelectorAll("[data-mtab]").forEach(function(b){ b.setAttribute("aria-selected", b === tabBtn ? "true" : "false"); });
@@ -2998,6 +3096,10 @@
     "عطور رجالية ونسائية، جينسنغ وهدايا كورية، وعناية كورية — إلى جانب التمور والرز والمواد الغذائية العربية. مرّ علينا في يونسو أو اطلب بالواتساب ويصلك طلبك داخل كوريا.":"Men's & women's perfumes, ginseng, Korean gifts and skincare — plus dates, rice and Arabic food. Visit us in Yeonsu or order on WhatsApp for delivery within Korea.",
     "عنوان المتجر":"Store address","يونسو-غو، إنشون، كوريا":"Yeonsu-gu, Incheon, Korea","نسخ العنوان":"Copy address",
     "كيف أطلب؟":"How do I order?",
+    "هل المنتجات أصلية؟":"Are the products original?",
+    "نعم، منتجات العناية الكورية عندنا أصلية ومغلقة، وتقدر تشوفها بنفسك في المحل قبل الشراء.":"Yes — our Korean skincare is original and sealed, and you can see it in the shop before buying.",
+    "هل يوجد توصيل؟":"Is delivery available?",
+    "نتفق على التوصيل معك بالواتساب حسب منطقتك، راسلنا ونرتبها معك.":"We arrange delivery with you on WhatsApp depending on your area — message us and we will sort it out.",
     "أضف المنتجات إلى السلة ثم اضغط «إتمام الطلب بالواتساب»، وستصلنا رسالة فيها منتجاتك والمجموع. أضف اسمك وعنوانك داخل كوريا، ونؤكد لك المجموع قبل الدفع.":"Add products to the cart, tap “Checkout on WhatsApp”, and we receive your products and total. Add your name and address in Korea; we confirm the total before payment.",
     "أين يقع المتجر؟":"Where is the store?","في يونسو، إنشون:":"In Yeonsu, Incheon:",
     ". يمكنك نسخ العنوان من قسم «زورونا في إنشون» أعلاه.":". You can copy the address from the “Visit us in Incheon” section above.",
@@ -3080,6 +3182,151 @@
     var note = document.getElementById("curNote");
     if (note){ note.hidden = CUR === "KRW"; note.textContent = approxNote(); }
   }
+
+  /* ===== luxury sections: concern / ritual / why / official video ===== */
+  var CONCERNS = [
+    {id:"hydration", ar:"ترطيب", en:"Hydration", kw:["هيالورونيك","hyaluronic","ترطيب","مرطب","moistur","hydrat","بانثينول","panthenol","سيراميد","ceramide"]},
+    {id:"brightening", ar:"تفتيح", en:"Brightening", kw:["تفتيح","نياسيناميد","niacinamide","فيتامين سي","vitamin c","txa","يوجا","yuja","بقع","glow","توهج","أرز","rice"]},
+    {id:"acne", ar:"حبوب", en:"Acne & blemishes", kw:["حبوب","أزيليك","azelaic","ساليسيليك","salicylic","شجرة الشاي","tea tree","هارتليف","heartleaf","معجزة","miracle","رؤوس"]},
+    {id:"sensitive", ar:"حساسية", en:"Sensitive skin", kw:["سنتيلا","centella","مهدئ","soothing","calming","سيكا","cica","حاجز","barrier","أتوبارير","atobarrier","بوريتو","purito"]},
+    {id:"pores", ar:"مسام", en:"Pores", kw:["مسام","pore","طين","mud","بودرة تنظيف","enzyme","مونغ","mung"]},
+    {id:"wrinkles", ar:"تجاعيد", en:"Fine lines", kw:["ريتينول","retinol","ريتينال","retinal","ببتيد","peptide","كولاجين","collagen","pdrn","باكوتشيول","bakuchiol","شد","firming"]},
+    {id:"sun", ar:"واقي شمس", en:"Sunscreen", kw:["واقي شمس","sunscreen","spf","relief sun","sun cream"]}
+  ];
+  function concernMatch(p, cid){
+    if (p.cat !== "care") return false;
+    var c = null;
+    CONCERNS.forEach(function(x){ if (x.id === cid) c = x; });
+    if (!c) return true;
+    var hay = ((p.name||"") + " " + (p.keys||"") + " " + prodName(p)).toLowerCase();
+    return c.kw.some(function(k){ return hay.indexOf(k) !== -1; });
+  }
+  function syncConcernChips(){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-concern]"), function(ch){
+      ch.setAttribute("aria-pressed", ch.getAttribute("data-concern") === state.concern ? "true" : "false");
+    });
+  }
+  function pickCare(kws, exclude){
+    var best = null, bestScore = -1;
+    PRODUCTS.forEach(function(p){
+      if (p.cat !== "care" || p.price == null || !p.img) return;
+      if (exclude && exclude[p.id]) return;
+      var hay = ((p.name||"") + " " + (p.keys||"") + " " + prodName(p)).toLowerCase();
+      var score = 0;
+      kws.forEach(function(k){ if (hay.indexOf(k) !== -1) score += 2; });
+      if (isBest(p)) score += 1;
+      if (score > bestScore){ bestScore = score; best = p; }
+    });
+    return bestScore > 0 ? best : null;
+  }
+  function ritualStep(n, labelAr, labelEn, p){
+    if (!p) return "";
+    return '<button class="r-step" type="button" data-ritual="' + p.id + '">' +
+      '<span class="r-n num">' + n + '</span><img src="' + p.img + '" alt="" loading="lazy" decoding="async" />' +
+      '<span><span class="r-t">' + t(labelAr, labelEn) + '</span><br /><span class="r-name">' + esc(prodName(p)) + '</span><br />' +
+      '<span class="r-price num">' + fmt(p.price) + '</span></span></button>';
+  }
+  function renderLux(){
+    var cb = document.getElementById("concernBox");
+    if (cb) cb.innerHTML =
+      '<div class="lux-head"><span class="lux-eyebrow">' + t("عناية كورية أصلية","Authentic K-Beauty") + '</span>' +
+      '<h2>' + t("تسوّقي حسب حاجة بشرتك","Shop by skin concern") + '</h2>' +
+      '<p>' + t("اختاري ما تحتاجه بشرتك اليوم، ونعرض لك المناسب من رفوفنا.","Choose what your skin needs today and we will show matching picks from our shelves.") + '</p><div class="lux-rule"></div></div>' +
+      '<div class="concern-chips">' + CONCERNS.map(function(c){
+        return '<button class="concern-chip" type="button" data-concern="' + c.id + '" aria-pressed="' + (state.concern === c.id) + '">' + t(c.ar, c.en) + '</button>';
+      }).join("") + '</div>';
+    var used = {};
+    function pick(kws){ var p = pickCare(kws, used); if (p) used[p.id] = true; return p; }
+    var mClean = pick(["غسول","cleanser","رغوة تنظيف","foam"]);
+    var mSerum = pick(["سيروم","serum","أمبولة","ampoule"]);
+    var mCream = pick(["كريم","cream","لوشن","lotion"]);
+    var mSun = pick(["واقي شمس","sunscreen","relief sun"]);
+    var eOil = pick(["زيت تنظيف","cleansing oil","بلسم تنظيف","cleansing balm"]);
+    var eToner = pick(["تونر","toner"]);
+    var eSerum = pick(["سيروم","serum","أمبولة","ampoule","إيسنس","essence"]);
+    var eCream = pick(["كريم","cream"]);
+    var rb = document.getElementById("ritualBox");
+    if (rb) rb.innerHTML =
+      '<div class="lux-head"><span class="lux-eyebrow">' + t("طقوس العناية","The Ritual") + '</span>' +
+      '<h2>' + t("روتين الصباح والمساء","Morning & evening ritual") + '</h2>' +
+      '<p>' + t("خطوات بسيطة بمنتجات حقيقية من متجرنا، اضغطي أي خطوة لعرض المنتج.","Simple steps with real products from our store — tap any step to view it.") + '</p><div class="lux-rule"></div></div>' +
+      '<div class="ritual-grid">' +
+      '<div class="ritual-card"><h3>' + t("☀ روتين الصباح","☀ Morning ritual") + '</h3><div class="r-sub">' + t("نظافة، ترطيب، وحماية من الشمس قبل الخروج.","Cleanse, hydrate, and protect before you head out.") + '</div>' +
+      ritualStep(1,"التنظيف","Cleanse",mClean) + ritualStep(2,"السيروم","Serum",mSerum) +
+      ritualStep(3,"الترطيب","Moisturise",mCream) + ritualStep(4,"واقي الشمس","Sunscreen",mSun) + '</div>' +
+      '<div class="ritual-card"><h3>' + t("☾ روتين المساء","☾ Evening ritual") + '</h3><div class="r-sub">' + t("تنظيف عميق وتغذية أثناء النوم.","Deep cleanse and nourish while you sleep.") + '</div>' +
+      ritualStep(1,"المنظف الزيتي","Oil cleanse",eOil) + ritualStep(2,"التونر","Tone",eToner) +
+      ritualStep(3,"السيروم","Serum",eSerum) + ritualStep(4,"الكريم","Cream",eCream) + '</div></div>';
+    var wb = document.getElementById("whyBox");
+    if (wb) wb.innerHTML =
+      '<div class="lux-head"><span class="lux-eyebrow">' + t("وعدنا لك","Our Promise") + '</span>' +
+      '<h2>' + t("لماذا متجر وصل؟","Why Wasl Store?") + '</h2><div class="lux-rule"></div></div>' +
+      '<div class="why-grid">' +
+      '<div class="why-card"><div class="w-ic">✦</div><h3>' + t("أصلي ومغلق","Original & sealed") + '</h3><p>' + t("منتجات عناية كورية أصلية بعلبتها المغلقة، تشوفينها بنفسك قبل الشراء.","Authentic Korean skincare in its sealed packaging — see it yourself before you buy.") + '</p></div>' +
+      '<div class="why-card"><div class="w-ic">✈</div><h3>' + t("من قلب كوريا","From the heart of Korea") + '</h3><p>' + t("محلنا في إنشون، والمنتجات من رفوف كوريا مباشرة إليك.","Our shop is in Incheon, with products straight from Korean shelves to you.") + '</p></div>' +
+      '<div class="why-card"><div class="w-ic">✉</div><h3>' + t("مساعدة عربية","Arabic support") + '</h3><p>' + t("نساعدك بالعربية بالواتساب تختارين المناسب لبشرتك.","We help you in Arabic on WhatsApp to choose what suits your skin.") + '</p></div>' +
+      '<div class="why-card"><div class="w-ic">⌂</div><h3>' + t("زورينا في يونسو","Visit us in Yeonsu") + '</h3><p>' + t("عمارة المسجد الباكستاني، الدور الثاني، يونسو في إنشون.","Pakistani Mosque building, second floor, Yeonsu, Incheon.") + '</p></div>' +
+      '</div>';
+    observeReveals();
+  }
+  document.addEventListener("click", function(e){
+    var chip = e.target.closest ? e.target.closest("[data-concern]") : null;
+    if (chip){
+      var cid = chip.getAttribute("data-concern");
+      state.concern = state.concern === cid ? null : cid;
+      state.cat = state.concern ? "care" : "all";
+      Array.prototype.forEach.call(catsEl.children, function(x){
+        x.setAttribute("aria-pressed", x.getAttribute("data-cat") === state.cat ? "true" : "false");
+      });
+      syncConcernChips(); render();
+      document.getElementById("products").scrollIntoView({behavior:"smooth"});
+      return;
+    }
+    var rs = e.target.closest ? e.target.closest("[data-ritual]") : null;
+    if (rs) openProduct(rs.getAttribute("data-ritual"));
+  });
+  /* official brand videos only, verified via YouTube oEmbed author */
+  var VIDEOS = {
+    "medicube-pdrn-serum": {id:"sO8aVnEUVLE", by:"Medicube_Global"},
+    "boj-relief-sun": {id:"iaBOM9D2OxQ", by:"Beauty of Joseon"},
+    "skin1004-centella-ampoule": {id:"Ls0_3eGIf2I", by:"SKIN1004 Korea"},
+    "biodance-collagen-mask": {id:"MavUlv3z-cw", by:"Biodance"},
+    "aestura-atobarrier-cream-30": {id:"Ehdx_sudYD0", by:"AESTURA"},
+    "aestura-atobarrier-cream-80": {id:"Ehdx_sudYD0", by:"AESTURA"},
+    "aestura-hydro-essence": {id:"dTimiVfqSK8", by:"AESTURA"}
+  };
+  function videoHTML(p){
+    var v = VIDEOS[p.id];
+    if (!v) return "";
+    return '<div class="m-video"><h4>▶ ' + t("شاهدي المنتج","Watch the product") + '</h4>' +
+      '<button class="video-facade" type="button" data-video="' + v.id + '" aria-label="' + t("تشغيل فيديو المنتج","Play product video") + '">' +
+      '<img src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg" alt="" loading="lazy" decoding="async" />' +
+      '<span class="v-play"><span>▶</span></span></button>' +
+      '<div class="v-src">' + t("فيديو رسمي من قناة ","Official video from ") + esc(v.by) + t(" على يوتيوب"," on YouTube") + '</div></div>';
+  }
+  /* reveal-on-scroll with stagger, re-armed after renders */
+  var luxIO = null;
+  function observeReveals(){
+    var els = document.querySelectorAll("#concernSec .lux-head,#concernSec .concern-chip,#ritualSec .ritual-card,#whySec .why-card,#catalog .card");
+    if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      Array.prototype.forEach.call(els, function(el){ el.classList.add("in"); });
+      return;
+    }
+    if (!luxIO) luxIO = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if (en.isIntersecting){ en.target.classList.add("in"); luxIO.unobserve(en.target); } });
+    }, {threshold:.08, rootMargin:"0px 0px -4% 0px"});
+    Array.prototype.forEach.call(els, function(el, i){
+      if (el.classList.contains("in")) return;
+      el.classList.add("reveal");
+      el.style.transitionDelay = ((i % 8) * 55) + "ms";
+      luxIO.observe(el);
+    });
+  }
+  /* skeleton shimmer: fade product images in when loaded */
+  document.addEventListener("load", function(e){
+    if (e.target && e.target.tagName === "IMG") e.target.classList.add("loaded");
+  }, true);
+
   function applyLangCur(){
     document.documentElement.lang = LANG === "en" ? "en" : "ar";
     document.documentElement.dir = LANG === "en" ? "ltr" : "rtl";
@@ -3093,7 +3340,9 @@
     });
     translateStatic();
     updateStaticPrices();
+    renderLux();
     render();
+    observeReveals();
     updateCart();
     if (lbId && document.getElementById("lightbox").classList.contains("open")) openProduct(lbId);
   }
