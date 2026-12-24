@@ -2880,7 +2880,13 @@
     ".modal-box .m-img{width:100%;max-height:56vh;object-fit:contain;background:var(--surface-2)}" +
     ".modal-box .m-body{padding:16px 18px 20px}" +
     ".modal-box h3{margin:2px 0 4px;font-size:1.25rem}" +
-    ".m-close{position:sticky;top:10px;float:left;margin:10px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:1.1rem;z-index:2}" +
+    "#lightbox .modal-box{position:relative;overflow:hidden;display:flex;flex-direction:column}" +
+    "#lbContent{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}" +
+    ".m-close{position:absolute;top:12px;inset-inline-end:12px;float:none;margin:0;min-width:96px;height:48px;padding:0 18px;border-radius:999px;border:1px solid rgba(201,162,39,.65);background:rgba(255,253,247,.97);color:var(--green);font-size:1rem;font-weight:800;line-height:1;z-index:30;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;box-shadow:0 8px 24px rgba(12,59,46,.18)}" +
+    ".m-close:hover{background:var(--green);color:#faf6ec}" +
+    ".m-close:focus-visible{outline:3px solid var(--gold-2);outline-offset:2px}" +
+    "@media (min-width:761px){.m-close{top:16px;inset-inline-end:16px;min-width:112px;height:52px;font-size:1.05rem;display:inline-flex}}" +
+    "@media (max-width:640px){.m-close{top:10px;inset-inline-end:10px;min-width:88px;height:46px;padding:0 14px}}" +
     ".qty-row{display:flex;align-items:center;gap:12px;margin:14px 0}" +
     ".qty-row button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:1.2rem;font-weight:800}" +
     ".qty-row .q{font-size:1.15rem;font-weight:800;min-width:34px;text-align:center}" +
@@ -3177,14 +3183,28 @@
   var lb = document.createElement("div");
   lb.className = "modal-bg"; lb.id = "lightbox";
   lb.innerHTML = '<div class="modal-box" role="dialog" aria-modal="true">' +
-    '<button class="m-close" type="button" data-lb-close aria-label="إغلاق">✕</button>' +
+    '<button class="m-close" type="button" data-lb-close aria-label="رجوع وإغلاق المنتج">رجوع ✕</button>' +
     '<div id="lbContent"></div></div>';
   document.body.appendChild(lb);
-  var lbQty = 1, lbId = null;
-  function openProduct(id){
+  var lbQty = 1, lbId = null, lbReturnUrl = null;
+  function stopProductVideo(){
+    lb.querySelectorAll("iframe.video-frame").forEach(function(fr){
+      try {
+        if (fr.contentWindow) fr.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', "*");
+      } catch(e){}
+      try { fr.removeAttribute("src"); fr.src = "about:blank"; } catch(e){}
+      fr.remove();
+    });
+  }
+  function openProduct(id, skipHistory){
     var p = BY_ID[id]; if (!p) return;
+    stopProductVideo();
     lbId = id; lbQty = 1;
-    var closeBtn = lb.querySelector("[data-lb-close]"); if (closeBtn) closeBtn.setAttribute("aria-label", t("إغلاق","Close"));
+    var closeBtn = lb.querySelector("[data-lb-close]");
+    if (closeBtn){
+      closeBtn.textContent = t("رجوع ✕", "Back ✕");
+      closeBtn.setAttribute("aria-label", t("رجوع وإغلاق المنتج", "Back and close product"));
+    }
     var media = p.img
       ? '<img class="m-img" src="' + p.img + '" alt="' + esc(prodName(p)) + '" decoding="async" />'
       : '<div class="m-img" style="display:grid;place-items:center;min-height:220px;font-size:2rem;font-weight:800;color:var(--green)">' + esc(LANG === "en" ? "Perfume" : (p.mono || p.name)) + '</div>';
@@ -3204,21 +3224,35 @@
       '<button class="btn btn-ghost m-share" type="button" data-share="' + p.id + '">↗ ' + t('مشاركة المنتج','Share product') + '</button>' +
       videoHTML(p) + detailHTML(p) + routineHTML(p) +
       '</div>' + stickyBarHTML(p);
-    var mBox = lb.querySelector(".modal-box"); if (mBox) mBox.scrollTop = 0;
-    if (!lb.classList.contains("open")){
+    var lbScroller = document.getElementById("lbContent");
+    if (lbScroller) lbScroller.scrollTop = 0;
+    if (!lb.classList.contains("open") && !skipHistory){
+      lbReturnUrl = location.pathname + location.search +
+        (location.hash.indexOf("#product-") === 0 ? "" : location.hash);
       try { history.pushState({ waslLightbox: id }, "", "#product-" + id); } catch(e){}
+    } else if (!lb.classList.contains("open") && skipHistory && !lbReturnUrl){
+      lbReturnUrl = location.pathname + location.search;
     }
     lb.classList.add("open");
   }
   function closeLightbox(fromPop){
+    stopProductVideo();
     if (!lb.classList.contains("open")) return;
     lb.classList.remove("open"); lbId = null;
     if (!fromPop && history.state && history.state.waslLightbox){
-      try { history.back(); } catch(e){}
+      try {
+        history.replaceState(null, "", lbReturnUrl || (location.pathname + location.search));
+      } catch(e){}
     }
+    lbReturnUrl = null;
   }
-  window.addEventListener("popstate", function(){
-    if (lb.classList.contains("open")) closeLightbox(true);
+  window.addEventListener("popstate", function(e){
+    var st = e.state;
+    if (st && st.waslLightbox){
+      if (!lb.classList.contains("open")) openProduct(st.waslLightbox, true);
+    } else if (lb.classList.contains("open")){
+      closeLightbox(true);
+    }
   });
   lb.addEventListener("click", function(e){
     if (e.target === lb || e.target.closest("[data-lb-close]")) closeLightbox();
@@ -3230,7 +3264,8 @@
       var fr = document.createElement("iframe");
       fr.className = "video-frame"; fr.allowFullscreen = true;
       fr.setAttribute("allow","autoplay; encrypted-media; picture-in-picture");
-      fr.src = "https://www.youtube-nocookie.com/embed/" + vid + "?autoplay=1&rel=0";
+      fr.title = t("فيديو المنتج الرسمي", "Official product video");
+      fr.src = "https://www.youtube-nocookie.com/embed/" + vid + "?autoplay=1&rel=0&playsinline=1&enablejsapi=1";
       vf.replaceWith(fr);
     }
     else if (e.target.closest("[data-mtab]")){
