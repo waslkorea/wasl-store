@@ -1987,146 +1987,244 @@
    "anua-niacinamide-serum","anua-azelaic-serum","anua-pdrn-mist",
    "dr-althea-345-cream"].forEach(function(id){ BEST[id] = true; });
   function isBest(p){ return !!BEST[p.id]; }
+  /* key ingredients named in the product name: [keywords, ar, en, arPurpose, enPurpose] */
+  var ING_INFO = [
+    [["pdrn"],"PDRN","PDRN","لدعم ترطيب البشرة ومظهرها المشدود والممتلئ","to support hydration and a firmer, plumper look"],
+    [["نياسيناميد","niacinamide"],"نياسيناميد","Niacinamide","لدعم توحيد مظهر اللون وتقليل مظهر البقع","to support even-looking tone and reduce the look of spots"],
+    [["txa","ترانيكساميك","tranex"],"حمض الترانيكساميك TXA","Tranexamic Acid (TXA)","لدعم مظهر لون أكثر توحيدًا وإشراقًا","to support a more even, brighter-looking tone"],
+    [["سنتيلا","centella","ماديكا","madeca"],"سنتيلا أسياتيكا","Centella Asiatica","لتهدئة البشرة الحساسة والمتهيجة ودعم حاجزها","to soothe sensitive, irritated skin and support its barrier"],
+    [["سيكا","cica"],"سيكا","Cica","لتهدئة الاحمرار والتهيج الخفيف","to soothe redness and mild irritation"],
+    [["أزيليك","azelaic"],"حمض الأزيليك","Azelaic Acid","للبشرة المعرضة للحبوب والبقع والاحمرار","for blemish-, spot- and redness-prone skin"],
+    [["ريتينال","retinal"],"ريتينال","Retinal","لدعم تجدد البشرة ونعومتها ليلًا، ابدأ تدريجيًا","to support renewal and smoothness at night; start gradually"],
+    [["ريتينول","retinol"],"ريتينول","Retinol","لدعم نعومة البشرة ومرونة مظهرها ليلًا، ابدأ تدريجيًا","to support smoothness and elastic-looking skin at night; start gradually"],
+    [["باكوتشيول","bakuchiol","باكوغلو","bakuglow"],"باكوتشيول","Bakuchiol","بديل لطيف يدعم مرونة البشرة ونعومتها","a gentle option supporting elasticity and smoothness"],
+    [["فيتامين سي","vitamin c","vita c","يوجا","yuja","يوزو","yuzu"],"فيتامين سي","Vitamin C","لإشراقة وتوحيد مظهر لون البشرة","for glow and even-looking tone"],
+    [["هيالورونيك","hyaluronic","hyalu","هيالتوين","hyaltoin"],"حمض الهيالورونيك","Hyaluronic Acid","لترطيب عميق وبشرة ممتلئة وناعمة","for deep hydration and plump, soft skin"],
+    [["سيراميد","ceramide","سيرا نول","cera-nol","ceranol"],"سيراميد","Ceramide","لدعم حاجز البشرة، مناسب للجافة والحساسة","to support the skin barrier; for dry, sensitive skin"],
+    [["بانثينول","panthenol","b5"],"بانثينول","Panthenol","لتهدئة وترطيب حاجز البشرة","to soothe and hydrate the skin barrier"],
+    [["ببتيد","peptide"],"ببتيدات","Peptides","لدعم مرونة البشرة ومظهرها المشدود","to support elasticity and firmer-looking skin"],
+    [["egf"],"EGF","EGF","لدعم مظهر بشرة أنعم وأكثر حيوية","to support smoother, more vital-looking skin"],
+    [["كولاجين","collagen"],"كولاجين","Collagen","لترطيب ومرونة مظهر البشرة","for hydration and elastic-looking skin"],
+    [["حلزون","snail"],"موسين الحلزون","Snail Mucin","لترطيب عميق وملمس ناعم ومظهر متجدد","for deep hydration, smooth texture and a renewed look"],
+    [["صبار","aloe"],"صبار","Aloe Vera","لتهدئة وترطيب لطيف للبشرة الحساسة","for gentle soothing hydration for sensitive skin"],
+    [["هارتليف","heartleaf"],"هارتليف","Heartleaf","لتهدئة البشرة الدهنية والمعرضة للحبوب","to soothe oily, blemish-prone skin"],
+    [["شجرة الشاي","tea tree"],"شجرة الشاي","Tea Tree","للبشرة الدهنية والمعرضة للحبوب","for oily, blemish-prone skin"],
+    [["بروبيوتيك","probiotic","probioderm","بروبيوديرم"],"بروبيوتيك","Probiotics","لدعم توازن البشرة وحاجزها","to support skin balance and its barrier"],
+    [["أرز","rice"],"مستخلص الأرز","Rice Extract","لترطيب وإشراقة ناعمة على الطريقة الكورية","for hydration and a soft Korean-style glow"],
+    [["بتولا","birch"],"عصارة البتولا","Birch Juice","لترطيب منعش وخفيف","for fresh, light hydration"],
+    [["خيزران","bamboo"],"خيزران","Bamboo","لترطيب وتهدئة خفيفة","for light hydration and soothing"],
+    [["مونغ","mung"],"فول المونغ","Mung Bean","لتنظيف لطيف يناسب البشرة الحساسة","for gentle cleansing suited to sensitive skin"],
+    [["كوجيك","kojic"],"حمض الكوجيك","Kojic Acid","لدعم مظهر لون أكثر توحيدًا","to support a more even-looking tone"],
+    [["كركم","turmeric"],"كركم","Turmeric","لدعم إشراقة البشرة ومظهرها المتوازن","to support glow and a balanced look"],
+    [["غلوتاثيون","glutathione"],"غلوتاثيون","Glutathione","لدعم إشراقة البشرة وتوحيد مظهر لونها","to support glow and even-looking tone"],
+    [["غالاكتوميسيس","galactomyces"],"غالاكتوميسيس","Galactomyces","لترطيب وإشراقة وملمس أنعم","for hydration, glow and smoother texture"],
+    [["نوني","noni"],"نوني","Noni","لترطيب وتغذية البشرة المتعبة","to hydrate and nourish tired-looking skin"],
+    [["إكسوسوم","exosome"],"إكسوسوم","Exosome","لدعم مظهر بشرة أنعم وأكثر مرونة","to support smoother, more elastic-looking skin"],
+    [["nad+"],"NAD+","NAD+","لدعم حيوية مظهر البشرة ومرونتها","to support vital, elastic-looking skin"],
+    [["ساليسيليك","salicylic"],"حمض الساليسيليك","Salicylic Acid","لتنظيف المسام والبشرة الدهنية المعرضة للحبوب","to cleanse pores and oily, blemish-prone skin"],
+    [["aha","bha","pha","lha","أحماض"],"أحماض AHA/BHA/PHA","AHA/BHA/PHA","لتقشير لطيف وتنظيف المسام وتجديد الملمس","for gentle exfoliation, pore care and renewed texture"],
+    [["عسل","honey"],"عسل","Honey","لترطيب وتغذية ناعمة","for soft hydration and nourishment"],
+    [["جينسنغ","ginseng"],"جينسنغ","Ginseng","بمكون كوري تقليدي مغذٍّ للبشرة","with a traditional Korean nourishing ingredient"],
+    [["كافيار","caviar"],"كافيار","Caviar","لترطيب فاخر ومظهر مشدود","for luxurious hydration and a firmer look"],
+    [["أعشاب البحر","sea kelp"],"أعشاب البحر","Sea Kelp","لتهدئة وترطيب منعش","for soothing, refreshing hydration"],
+    [["ماكغيولي","makgeolli"],"ماكغيولي","Makgeolli","لترطيب وإشراقة تقليدية كورية","for traditional Korean hydration and glow"],
+    [["طين","mud","clay"],"طين","Clay","لامتصاص الدهون الزائدة وتنظيف المسام","to absorb excess oil and cleanse pores"],
+    [["حرير","silk"],"حرير","Silk","لملمس ناعم وترطيب خفيف","for a soft texture and light hydration"],
+    [["شاي أخضر","green tea"],"شاي أخضر","Green Tea","لتهدئة وانتعاش البشرة الدهنية","to soothe and refresh oily skin"],
+    [["شاي أسود","black tea"],"شاي أسود","Black Tea","لدعم إشراقة البشرة وحيوية مظهرها","to support glow and vital-looking skin"],
+    [["آذريون","calendula"],"آذريون","Calendula","لتهدئة البشرة الحساسة","to soothe sensitive skin"],
+    [["زوفا","hyssop"],"زوفا","Hyssop","لتنظيف وتهدئة لطيفة","for gentle cleansing and soothing"],
+    [["ورد بري","rosehip"],"ورد بري","Rosehip","لترطيب وإشراقة ناعمة","for hydration and a soft glow"],
+    [["بيوتين","biotin"],"بيوتين","Biotin","لدعم مظهر شعر أقوى وأكثر حيوية","to support stronger, more vital-looking hair"],
+    [["زنك","zinc"],"زنك","Zinc","معدن أساسي ضمن تركيبة المكمل","an essential mineral in the supplement formula"],
+    [["رمان","pomegranate"],"رمان","Pomegranate","بنكهة رمان محببة","with a pleasant pomegranate flavour"],
+    [["خلايا جذعية","stem cell"],"خلايا جذعية نباتية","Plant Stem Cells","لترطيب ودعم مظهر بشرة متجددة","to hydrate and support a renewed look"]
+  ];
+  function hayOf(p){ return ((p.name||"") + " " + (p.keys||"") + " " + (NAME_EN[p.id]||"")).toLowerCase(); }
+  function ingredientsInfo(p){
+    var x = hayOf(p), out = [];
+    ING_INFO.forEach(function(m){
+      for (var i=0;i<m[0].length;i++) if (x.indexOf(m[0][i]) !== -1){ out.push(m); break; }
+    });
+    return out;
+  }
   function benefitFor(p){
-    var t = ((p.name||"") + " " + (p.keys||"")).toLowerCase();
-    function has(){ for (var i=0;i<arguments.length;i++) if (t.indexOf(arguments[i]) !== -1) return true; return false; }
+    var x = hayOf(p);
+    function has(){ for (var i=0;i<arguments.length;i++) if (x.indexOf(arguments[i]) !== -1) return true; return false; }
+    var ty = (typeof prodType === "function") ? prodType(p) : "care";
     if (p.cat === "dates"){
-      if (has("خلاص")) return "تمر ذهبي طري، مثالي مع القهوة وللضيافة اليومية.";
-      if (has("عجوة")) return "عجوة المدينة الفاخرة، خيار مميز للهدايا والضيافة.";
-      if (has("مجدول")) return "مجدول كبير الحبة وطري، فخم على سفرة الضيافة.";
-      return "تمر مختار للضيافة والقهوة العربية.";
+      if (has("خلاص")) return t("تمر خلاص ذهبي طري، مثالي مع القهوة وللضيافة اليومية.","Soft golden Khalas dates, perfect with coffee and daily hospitality.");
+      if (has("عجوة")) return t("عجوة المدينة الفاخرة، خيار مميز للهدايا والضيافة.","Premium Madinah Ajwa dates, a special choice for gifts and hospitality.");
+      if (has("مجدول")) return t("مجدول كبير الحبة وطري، فخم على سفرة الضيافة.","Large, soft Medjool dates for a luxurious table.");
+      return t("تمر مختار للضيافة والقهوة العربية.","Selected dates for hospitality and Arabic coffee.");
     }
     if (p.cat === "perfumes"){
-      if (has("نسائي","miss","viva","wish","vanille","belle","eville")) return "عطر نسائي أنيق للاستعمال اليومي والمناسبات.";
-      if (has("رجالي","for men","desperado","casino","salt lake","story","pure","flashy","spring","880","dc4u")) return "عطر رجالي ثابت الحضور للدوام والمناسبات.";
-      return "عطر مختار للاستعمال اليومي والهدايا.";
+      var pBrand = brandOf(p);
+      if (has("نسائي","miss","viva","wish","vanille","belle","eville")) return t("عطر نسائي أنيق من " + pBrand + " للاستعمال اليومي والمناسبات.","Elegant women's perfume by " + pBrand + " for daily wear and occasions.");
+      if (has("رجالي","for men","desperado","casino","salt lake","story","pure","flashy","spring","880","dc4u","udv")) return t("عطر رجالي من " + pBrand + " ثابت الحضور للدوام والمناسبات.","Men's perfume by " + pBrand + " with lasting presence for work and occasions.");
+      return t("عطر مختار للاستعمال اليومي والهدايا.","Selected perfume for daily wear and gifts.");
     }
     if (p.cat === "ginseng"){
-      if (has("كولاجين")) return "أعواد كولاجين بالرمان سهلة الحمل، هدية كورية لطيفة.";
-      if (has("أعواد")) return "أعواد جينسنغ أحمر كوري، هدية كورية فاخرة.";
-      return "جينسنغ كوري أصلي، من أشهر هدايا كوريا.";
+      if (has("بروبيوتيك","probiotics","lacto")){
+        if (has("دايت","diet","سليم","slim")) return t("مكمل بروبيتيك كوري بأعواد سهلة الحمل ضمن روتينك اليومي، حسب تعليمات العبوة.","Korean probiotic sticks for your daily routine, as directed on the pack.");
+        if (has("دانغ","dang")) return t("مكمل بروبيتيك كوري بأعواد سهلة الحمل، يُستخدم حسب تعليمات العبوة.","Korean probiotic supplement in easy sticks; use as directed on the pack.");
+        return t("مكمل بروبيتيك كوري غولد بأعواد سهلة الحمل، يُستخدم حسب تعليمات العبوة.","Korean Gold probiotic supplement in easy sticks; use as directed on the pack.");
+      }
+      if (has("كولاجين","collagen")) return t("كولاجين كوري بأعواد سهلة الحمل، هدية لطيفة من كوريا.","Korean collagen in easy sticks, a lovely gift from Korea.");
+      if (has("أعواد","sticks")) return t("أعواد جينسنغ أحمر كوري، هدية كورية فاخرة.","Korean red ginseng sticks, a premium Korean gift.");
+      if (has("jung kwan jang","طقم")) return t("طقم جينسنغ كوري من علامة معروفة، مناسب للهدايا.","Korean ginseng set from a well-known brand, great for gifting.");
+      return t("جينسنغ أحمر كوري أصلي، من أشهر هدايا كوريا.","Authentic Korean red ginseng, one of Korea's famous gifts.");
     }
     if (p.cat === "food"){
-      if (has("رز","أرز","بسمتي","rice")) return "حبة طويلة مفلفلة للكبسة والمندي والأرز اليومي.";
-      if (has("سمن")) return "سمن بقري نقي لنكهة غنية في الطبخ والحلويات.";
-      if (has("طحينة")) return "طحينة سائلة للحمص والمتبل وصلصات السلطات.";
-      if (has("حلاوة")) return "حلاوة طحينية للفطور مع الخبز والشاي.";
-      if (has("شاي","tea")) return "شاي للضيافة اليومية بعد الأكل ومع التمر.";
-      if (has("لوز","كاجو","فستق")) return "مكسرات للضيافة والتسالي مع القهوة والشاي.";
-      if (has("زبيب")) return "زبيب حلو للتسالي وللأرز والحلويات.";
-      if (has("فول")) return "فول مدمس حبة كبيرة جاهز لفطور سريع.";
-      if (has("فلفل")) return "فلفل أسود مطحون يضيف حرارة ونكهة للطبخ.";
-      if (has("عدس")) return "عدس أحمر سريع الطبخ للشوربات والمجدرة.";
-      if (has("حمص")) return "حمص حب للسلطات واليخنات والحمص بالطحينة.";
-      if (has("كاري","curry")) return "بودرة كاري لوصفات الدجاج والخضار على الطريقة الهندية.";
-      if (has("دوار الشمس")) return "بذور محمصة للتسالي الخفيفة.";
-      if (has("قشطة")) return "شبيه قشطة للفطور والحلويات العربية.";
-      if (has("جبن","فيتا")) return "جبن فيتا للسلطات والفطور والسندويشات.";
-      return "منتج عربي أصلي لمطبخك اليومي.";
+      if (has("سيلا","sella")) return t("أرز سيلا بسمتي حبة طويلة مفلفلة للكبسة والمندي.","Sella basmati, long fluffy grain for kabsa and mandi.");
+      if (has("رز","أرز","بسمتي","rice")) return t("أرز بسمتي " + brandOf(p) + " حبة طويلة مفلفلة للكبسة والمندي والأرز اليومي.","Basmati rice by " + brandOf(p) + ", long fluffy grain for kabsa, mandi and daily cooking.");
+      if (has("سمن")) return t("سمن بقري نقي لنكهة غنية في الطبخ والحلويات.","Pure cow ghee for rich flavor in cooking and sweets.");
+      if (has("طحينة") && !has("حلاوة")) return t("طحينة سائلة للحمص والمتبل وصلصات السلطات.","Liquid tahini for hummus, mutabbal and dressings.");
+      if (has("حلاوة")) return t("حلاوة طحينية للفطور مع الخبز والشاي.","Tahini halva for breakfast with bread and tea.");
+      if (has("إيرل غراي","earl grey")) return t("شاي إيرل غراي معطر للضيافة اليومية.","Fragrant Earl Grey tea for daily hospitality.");
+      if (has("شاي أخضر","green tea")) return t("شاي أخضر خفيف بعد الأكل ومع الضيافة.","Light green tea after meals and for guests.");
+      if (has("شاي","tea")) return t("شاي للضيافة اليومية بعد الأكل ومع التمر.","Tea for daily hospitality, after meals and with dates.");
+      if (has("لوز","كاجو","فستق","almond","cashew","pistachio")) return t("مكسرات للضيافة والتسالي مع القهوة والشاي.","Nuts for hospitality and snacking with coffee and tea.");
+      if (has("زبيب","raisin")) return t("زبيب حلو للتسالي وللأرز والحلويات.","Sweet raisins for snacking, rice and desserts.");
+      if (has("فول","foul")) return t("فول مدمس حبة كبيرة جاهز لفطور سريع.","Large-bean foul, ready for a quick breakfast.");
+      if (has("فلفل","pepper")) return t("فلفل أسود مطحون يضيف حرارة ونكهة للطبخ.","Ground black pepper for heat and flavor.");
+      if (has("عدس","lentil")) return t("عدس أحمر سريع الطبخ للشوربات والمجدرة.","Fast-cooking red lentils for soups and mujadara.");
+      if (has("حمص","chickpea")) return t("حمص حب للسلطات واليخنات والحمص بالطحينة.","Chickpeas for salads, stews and hummus.");
+      if (has("كاري","curry")) return t("بودرة كاري لوصفات الدجاج والخضار على الطريقة الهندية.","Curry powder for Indian-style chicken and vegetables.");
+      if (has("دوار الشمس","sunflower")) return t("بذور دوار شمس محمصة للتسالي الخفيفة.","Roasted sunflower seeds for light snacking.");
+      if (has("قشطة","qishta")) return t("شبيه قشطة للفطور والحلويات العربية.","Cream substitute for breakfast and Arabic desserts.");
+      if (has("جبن","فيتا","feta")) return t("جبن فيتا للسلطات والفطور والسندويشات.","Feta cheese for salads, breakfast and sandwiches.");
+      return t("منتج عربي أصلي لمطبخك اليومي.","Authentic Arabic product for your daily kitchen.");
     }
-    /* care */
-    if (has("واقي شمس","sunscreen","sun ","tone-up sun","cc cream","روناس cc")) return "حماية يومية من الشمس قبل الخروج، خطوة الصباح الأخيرة.";
-    if (has("ماسك يدين","hand mask")) return "ماسك لترطيب اليدين الجافة وتنعيمها.";
-    if (has("ماسك","mask")) return "ماسك ورقي لترطيب سريع وإشراقة قبل المناسبات.";
-    if (has("زيت شفاه","lip oil")) return "زيت شفاه يرطب ويعطي لمعة طبيعية.";
-    if (has("عين","eye")) return "عناية لطيفة بمنطقة حول العين.";
-    if (has("للشعر","grow:turn","growturn")) return "أمبولة بفرشاة لعناية فروة الرأس والشعر.";
-    if (has("زيت تنظيف","cleansing oil","بلسم تنظيف","grinding balm","cleansing balm")) return "يزيل المكياج وواقي الشمس بلطف كخطوة أولى بالليل.";
-    if (has("بودرة تنظيف","enzyme powder")) return "بودرة إنزيمية لتنظيف لطيف وتقشير خفيف.";
-    if (has("غسول","رغوة","cleanser","foam")) return "تنظيف يومي لطيف بدون شدّ للبشرة.";
-    if (has("تونر","toner")) return "يرطب ويهيئ البشرة لامتصاص السيروم بعده.";
-    if (has("بخاخ","mist")) return "بخاخ ترطيب منعش خلال اليوم وفوق المكياج.";
-    if (has("طقم","set","trio","kit")) return "طقم متكامل لروتين عناية سهل أو هدية كورية.";
-    if (has("سنتيلا","centella")) return "سنتيلا مهدئة، مناسبة للبشرة الحساسة والمتهيجة.";
-    if (has("pdrn")) return "PDRN لدعم ترطيب البشرة ومظهرها المشدود.";
-    if (has("حلزون","snail")) return "موسين الحلزون لترطيب عميق وملمس ناعم.";
-    if (has("صبار","aloe")) return "صبار مهدئ ومرطب، لطيف على البشرة الحساسة.";
-    if (has("باكوتشيول","bakuchiol")) return "باكوتشيول لطيف لدعم مرونة البشرة ونعومتها.";
-    if (has("فيتامين سي","vitamin c")) return "فيتامين سي لإشراقة وتوحيد مظهر لون البشرة.";
-    if (has("ريتينال","ريتينول","retinal","retinol")) return "ريتينال ليلي لدعم تجدد البشرة ونعومتها، ابدأ تدريجيًا.";
-    if (has("أزيليك","azelaic")) return "حمض الأزيليك للبشرة المعرضة للحبوب والبقع.";
-    if (has("نياسيناميد","niacinamide","txa")) return "نياسيناميد لدعم توحيد اللون وتقليل مظهر البقع.";
-    if (has("هيالورونيك","hyaluronic","hyaltoin")) return "هيالورونيك لترطيب عميق وبشرة ممتلئة.";
-    if (has("سيراميد","ceramide","حاجز","barrier","أتوبارير","atobarrier")) return "سيراميد لدعم حاجز البشرة، مناسب للجافة والحساسة.";
-    if (has("ببتيد","peptide","egf")) return "ببتيدات لدعم مرونة البشرة ومظهرها المشدود.";
-    if (has("كولاجين","collagen")) return "كولاجين لترطيب ومرونة مظهر البشرة.";
-    if (has("هارتليف","heartleaf")) return "هارتليف مهدئ للبشرة الدهنية والمعرضة للحبوب.";
-    if (has("شجرة الشاي","tea tree")) return "شجرة الشاي للبشرة الدهنية والمعرضة للحبوب.";
-    if (has("سيكا","cica")) return "سيكا مهدئة للاحمرار والتهيج الخفيف.";
-    if (has("بانثينول","panthenol")) return "بانثينول مهدئ ومرطب لحاجز البشرة.";
-    if (has("جينسنغ","ginseng","سولهواسو","sulwhasoo")) return "عناية كورية فاخرة بمكونات تقليدية مغذية.";
-    if (has("لوشن","مستحلب","lotion","emulsion")) return "لوشن خفيف لترطيب يومي بدون إحساس دهني.";
-    if (has("سيروم","أمبولة","serum","ampoule","إيسنس","essence")) return "سيروم مركز لخطوة علاجية في روتينك اليومي.";
-    if (has("كريم","بلسم","cream","balm","جل","gel")) return "كريم مرطب يحبس الرطوبة كخطوة أخيرة بالروتين.";
-    return "عناية كورية أصلية لروتين بشرتك اليومي.";
+    /* ---- care, by exact product type ---- */
+    var ings = ingredientsInfo(p);
+    var ingAr = ings.slice(0,2).map(function(m){ return m[1]; }).join(" و");
+    var ingEn = ings.slice(0,2).map(function(m){ return m[2]; }).join(" & ");
+    var purpAr = ings.length ? ings[0][3] : "";
+    var purpEn = ings.length ? ings[0][4] : "";
+    var LINE_INFO = [
+      [["دوكدو","dokdo"],"بمياه دوكدو العميقة لترطيب وتهدئة البشرة","with deep Dokdo water to hydrate and soothe"],
+      [["345"],"لتهدئة البشرة المتهيجة ودعم حاجزها","to soothe irritated skin and support its barrier"],
+      [["147"],"لدعم حاجز البشرة الجافة والحساسة وترطيبها","to support and hydrate dry, sensitive skin barrier"],
+      [["أتوبارير","atobarrier"],"لدعم حاجز البشرة وترطيبها العميق","to support the skin barrier with deep hydration"],
+      [["تيرن أوفر","turnover"],"لدعم تجدد مظهر البشرة وترطيبها","to support a renewed, hydrated look"],
+      [["تروسكين","trueskin"],"لترطيب وتهدئة البشرة المتعبة","to hydrate and soothe tired skin"],
+      [["ريدل","reedle"],"بتقنية ريدل لدعم امتصاص العناية وملمس أنعم","with Reedle technology to support absorption and smoother texture"],
+      [["أكوا مارين","aqua marine"],"بترطيب مائي منعش وخفيف","with fresh, light watery hydration"],
+      [["ديب ووتر","deep water"],"بترطيب عميق بقوام خفيف","with deep hydration in a light texture"],
+      [["ريد سموذي","red smoothie"],"بتغذية وإشراقة للبشرة الباهتة","to nourish and brighten dull-looking skin"],
+      [["زيرو بور","zero pore"],"للعناية بالمسام والبشرة الدهنية والمختلطة","for pore care and oily, combination skin"],
+      [["زيرو","zero"],"لتنظيف المسام بلطف وانتعاش","to gently cleanse pores with a fresh feel"],
+      [["إيريسر","eraser"],"لدعم مظهر لون أكثر توحيدًا وإشراقًا","to support a more even, brighter-looking tone"],
+      [["توهج","glow","غلو"],"لإشراقة وتوهج طبيعي","for a natural glow"],
+      [["مهدئ","calming","soothing"],"لتهدئة البشرة ودعم حاجزها","to soothe skin and support its barrier"],
+      [["صباح الأحد","sunday morning"],"لتنظيف صباحي منعش ولطيف","for fresh, gentle morning cleansing"],
+      [["ويبد","whipped"],"بقوام مخفوق لطيف على البشرة","with a gentle whipped texture"],
+      [["بور ميلت","pore melt"],"لإذابة المكياج وتنظيف المسام بلطف","to melt makeup and gently cleanse pores"],
+      [["سولهواسو","sulwhasoo"],"بعناية كورية فاخرة بمكونات تقليدية","with luxurious traditional Korean care"],
+      [["غيريسون","guerisson"],"بترطيب غني للبشرة الجافة","with rich hydration for dry skin"],
+      [["cc cream","روناس cc"],"بتغطية خفيفة توحد مظهر اللون مع حماية من الشمس","with light coverage evening the look of tone, plus sun protection"],
+      [["تفتيح","brightening","whitening"],"لدعم إشراقة البشرة وتوحيد مظهر لونها","to support glow and even-looking tone"],
+      [["شد","firming","lifting"],"لدعم مظهر بشرة مشدودة ومرنة","to support firmer, elastic-looking skin"],
+      [["منشط","vitalizing"],"لتنشيط مظهر البشرة المتعبة وترطيبها","to revitalize and hydrate tired-looking skin"],
+      [["مسام","pore"],"للعناية بالمسام والبشرة الدهنية","for pore care and oily skin"],
+      [["مرطب","moisturizing","hydrating"],"لترطيب يومي ناعم","for soft daily hydration"]
+    ];
+    var line = null;
+    for (var li=0; li<LINE_INFO.length; li++){
+      var hit = false;
+      for (var lk=0; lk<LINE_INFO[li][0].length; lk++) if (x.indexOf(LINE_INFO[li][0][lk]) !== -1) hit = true;
+      if (hit){ line = LINE_INFO[li]; break; }
+    }
+    function composed(nounAr, nounEn, fallbackAr, fallbackEn){
+      if (ings.length) return t(nounAr + " بـ" + ingAr + " " + purpAr + ".", nounEn + " with " + ingEn + " " + purpEn + ".");
+      if (line) return t(nounAr + " " + line[1] + ".", nounEn + " " + line[2] + ".");
+      return t(fallbackAr, fallbackEn);
+    }
+    switch (ty){
+      case "shampoo":
+        if (has("تلف","damage","repair","إصلاح")) return t("شامبو لإصلاح مظهر الشعر التالف وتنعيمه مع كل غسلة، برائحة منعشة.","Shampoo to repair the look of damaged hair and soften it with every wash, with a fresh scent.");
+        if (has("فروة","scalp","بيوتين","biotin")) return composed("شامبو فروة رأس","Scalp shampoo","شامبو لتنظيف فروة الرأس والشعر بلطف وانتعاش.","Shampoo to gently cleanse scalp and hair with a fresh feel.");
+        if (has("حجم","volume","كثافة")) return t("شامبو يعطي الشعر مظهر حجم وكثافة مع تنظيف لطيف.","Shampoo for fuller-looking volume with gentle cleansing.");
+        return t("شامبو كوري لتنظيف الشعر وفروة الرأس بلطف وترك ملمس ناعم.","Korean shampoo to gently cleanse hair and scalp, leaving a soft feel.");
+      case "hairtreatment":
+        return t("علاج بروتيني للشعر وفروة الرأس، يُستخدم بعد الشامبو لتنعيم الشعر ودعم مظهره الصحي.","Protein treatment for hair and scalp, used after shampoo to soften hair and support a healthy look.");
+      case "scalp":
+        return composed("أمبولة فروة رأس بفرشاة","Brush scalp ampoule","أمبولة بفرشاة لعناية فروة الرأس والشعر بدون شطف.","Brush ampoule for scalp and hair care, leave-on.");
+      case "device":
+        return t("جهاز عناية كوري للوجه يُستخدم مع جل أو كريم موصل، حسب تعليمات الجهاز.","Korean facial care device used with a conductive gel or cream, as directed.");
+      case "pads":
+        if (has("تقشير","peeling")) return composed("باد تقشير","Peeling pads","باد تقشير لطيف لتجديد ملمس البشرة وتنظيف المسام.","Gentle peeling pads to renew texture and cleanse pores.");
+        if (has("مسام","pore")) return t("باد للمسام ينظف وينعّم ملمس البشرة الدهنية والمختلطة.","Pore pads to cleanse and smooth oily and combination skin.");
+        return composed("باد ترطيب","Hydrating pads","باد مشبعة بالتونر لترطيب سريع وتهيئة البشرة للسيروم.","Toner-soaked pads for quick hydration and prepping skin for serum.");
+      case "cushion":
+        return t("كوشن أساس يغطي مظهر المسام ويوحد لون البشرة بلمسة طبيعية.","Cushion foundation that covers the look of pores and evens tone with a natural finish.");
+      case "fixer":
+        return t("مثبت مكياج يُرش بعد المكياج ليثبته ويقلل مظهر اللمعان.","Makeup fixer sprayed after makeup to set it and reduce shine.");
+      case "cotton":
+        if (has("أعواد","buds")) return t("أعواد قطن للاستعمال اليومي الدقيق حول الأذن والمكياج.","Cotton buds for precise daily use around ears and makeup.");
+        if (has("أظافر","nail")) return t("مناديل جاهزة لإزالة طلاء الأظافر بسرعة وسهولة.","Ready pads to remove nail polish quickly and easily.");
+        if (has("مكياج","makeup remover")) return t("مناديل جاهزة لإزالة المكياج بسرعة، مناسبة للسفر.","Ready makeup-remover pads, handy for travel.");
+        return t("أقراص قطن ناعمة لوضع التونر وإزالة المكياج بلطف.","Soft cotton pads for applying toner and gently removing makeup.");
+      case "nail":
+        return t("مبرد أظافر عملي لتشكيل الأظافر وتنعيم حوافها في البيت.","Practical nail file to shape nails and smooth edges at home.");
+      case "brush":
+        return t("فرشاة عملية لتدليك فروة الرأس أثناء الغسل وتوزيع الشامبو.","Handy brush to massage the scalp while washing and spread shampoo.");
+      case "bodycream":
+        return t("كريم جسم معطر يرطب البشرة ويترك رائحة لطيفة تدوم.","Perfumed body cream that moisturizes and leaves a lasting pleasant scent.");
+      case "eyepatch":
+        return composed("لصقات عين","Eye patches","لصقات تحت العين لترطيب وانتعاش منطقة حول العين.","Under-eye patches to hydrate and refresh the eye area.");
+      case "sleepingmask":
+        return composed("ماسك نوم","Sleeping mask","ماسك ليلي يُترك أثناء النوم لترطيب عميق وبشرة مرتاحة صباحًا.","Overnight mask left on while you sleep for deep hydration by morning.");
+      case "mudmask":
+        return t("ماسك طين لتنظيف المسام وامتصاص الدهون الزائدة والرؤوس السوداء.","Clay mask to cleanse pores and absorb excess oil and blackheads.");
+      case "sunscreen":
+        if (has("تون أب","tone-up","tone up")) return t("واقي شمس بتون أب يوحد مظهر اللون ويعطي إشراقة طبيعية قبل المكياج.","Tone-up sunscreen that evens the look of tone with a natural glow before makeup.");
+        if (has("أكوا","aqua")) return t("واقي شمس خفيف منعش بملمس مائي، مناسب للاستعمال اليومي قبل الخروج.","Light, refreshing watery sunscreen for daily use before going out.");
+        if (ings.length) return t("واقي شمس يومي بـ" + ingAr + " لحماية البشرة قبل الخروج، " + purpAr + ".", "Daily sunscreen with " + ingEn + " to protect skin before going out, " + purpEn + ".");
+        return t("حماية يومية من الشمس قبل الخروج، خطوة الصباح الأخيرة.","Daily sun protection before going out, last morning step.");
+      case "handmask":
+        return t("ماسك قفاز لترطيب اليدين الجافة وتنعيمها.","Glove mask to moisturize and soften dry hands.");
+      case "mask":
+        return composed("ماسك ورقي","Sheet mask","ماسك ورقي لترطيب سريع وإشراقة قبل المناسبات.","Sheet mask for quick hydration and glow before occasions.");
+      case "lipoil":
+        return t("زيت شفاه يرطب ويعطي لمعة طبيعية بدون لزوجة.","Lip oil that moisturizes with a natural shine, non-sticky.");
+      case "eye":
+        return composed("كريم عين","Eye cream","عناية لطيفة بمنطقة حول العين لترطيبها ودعم مظهرها المشدود.","Gentle eye-area care to hydrate and support a firmer look.");
+      case "oil":
+        if (has("بلسم","balm","grinding")) return t("بلسم تنظيف يذيب المكياج وواقي الشمس بلطف كخطوة أولى بالليل.","Cleansing balm that melts makeup and sunscreen gently as a first night step.");
+        return composed("زيت تنظيف","Cleansing oil","زيت تنظيف يذيب المكياج وواقي الشمس بلطف كخطوة أولى بالليل.","Cleansing oil that melts makeup and sunscreen gently as a first night step.");
+      case "powder":
+        return t("بودرة إنزيمية لتنظيف لطيف وتقشير خفيف بدون فرك.","Enzyme powder for gentle cleansing and light exfoliation without scrubbing.");
+      case "cleanser":
+        if (has("موتشي","mochi","كعكة الأرز","rice cake")) return composed("غسول موتشي أرز","Rice mochi cleanser","غسول موتشي بقوام مطاطي ينظف بلطف ويترك البشرة ناعمة.","Stretchy mochi cleanser that cleanses gently and leaves skin soft.");
+        if (has("مقشر","peel")) return t("غسول مقشر رغوي ينظف ويجدد ملمس البشرة بلطف.","Foaming peel cleanser that cleanses and gently renews texture.");
+        return composed("غسول","Cleanser","تنظيف يومي لطيف بدون شدّ للبشرة.","Gentle daily cleansing without tightness.");
+      case "mist":
+        return composed("بخاخ ترطيب","Hydrating mist","بخاخ ترطيب منعش خلال اليوم وفوق المكياج.","Refreshing hydrating mist during the day and over makeup.");
+      case "toner":
+        return composed("تونر","Toner","يرطب ويهيئ البشرة لامتصاص السيروم بعده.","Hydrates and preps skin to absorb serum.");
+      case "set":
+        if (has("سفر","travel","trip","هاندي")) return t("طقم سفر بأحجام عملية لروتينك في الرحلات.","Travel set in practical sizes for your routine on trips.");
+        if (has("ميني","mini","trio","ثلاثي")) return t("طقم أحجام صغيرة لتجربة الروتين أو السفر.","Mini-size set to try the routine or for travel.");
+        return composed("طقم عناية","Skincare set","طقم متكامل لروتين عناية سهل أو هدية كورية جاهزة.","Complete set for an easy routine or a ready Korean gift.");
+      case "medicated":
+        return t("لوشن موضعي كوري معروف، للاستعمال الخارجي حسب تعليمات العبوة تمامًا.","Well-known Korean topical lotion, external use exactly as directed on the pack.");
+      case "lotion":
+        return composed("لوشن","Lotion","لوشن خفيف لترطيب يومي بدون إحساس دهني.","Light lotion for daily hydration without greasiness.");
+      case "serum":
+        return composed("سيروم","Serum","سيروم مركز لخطوة علاجية في روتينك اليومي.","Concentrated serum for a treatment step in your routine.");
+      case "cream":
+        if (has("غواشا","gua sha")) return t("كريم مع أداة غواشا لتدليك الوجه وترطيبه ودعم مظهره المشدود.","Cream with a gua sha tool to massage and moisturize for a firmer look.");
+        if (has("age-r","بوستر جل","booster gel")) return composed("جل موصل","Conductive gel","جل يُستخدم مع أجهزة العناية لانزلاق سلس وترطيب.","Gel used with care devices for smooth glide and hydration.");
+        return composed("كريم","Cream","كريم مرطب يحبس الرطوبة كخطوة أخيرة بالروتين.","Moisturizing cream that seals in hydration as a last step.");
+      default:
+        if (ings.length) return composed("منتج عناية كوري","Korean care product","","");
+        return t("عناية كورية أصلية لروتينك اليومي.","Authentic Korean care for your daily routine.");
+    }
   }
+  function benefitText(p){ return benefitFor(p); }
 
-  var BENEFIT_EN = {
-    "تمر ذهبي طري، مثالي مع القهوة وللضيافة اليومية.":"Soft golden dates, perfect with coffee and daily hospitality.",
-    "عجوة المدينة الفاخرة، خيار مميز للهدايا والضيافة.":"Premium Madinah Ajwa dates, a special choice for gifts.",
-    "مجدول كبير الحبة وطري، فخم على سفرة الضيافة.":"Large, soft Medjool dates for a luxurious table.",
-    "تمر مختار للضيافة والقهوة العربية.":"Selected dates for hospitality and Arabic coffee.",
-    "عطر نسائي أنيق للاستعمال اليومي والمناسبات.":"Elegant women's perfume for daily wear and occasions.",
-    "عطر رجالي ثابت الحضور للدوام والمناسبات.":"Men's perfume with lasting presence for work and occasions.",
-    "عطر مختار للاستعمال اليومي والهدايا.":"Selected perfume for daily wear and gifts.",
-    "أعواد كولاجين بالرمان سهلة الحمل، هدية كورية لطيفة.":"Pomegranate collagen sticks, a lovely Korean gift.",
-    "أعواد جينسنغ أحمر كوري، هدية كورية فاخرة.":"Korean red ginseng sticks, a premium Korean gift.",
-    "جينسنغ كوري أصلي، من أشهر هدايا كوريا.":"Authentic Korean ginseng, one of Korea's famous gifts.",
-    "حبة طويلة مفلفلة للكبسة والمندي والأرز اليومي.":"Long-grain rice for kabsa, mandi and daily cooking.",
-    "سمن بقري نقي لنكهة غنية في الطبخ والحلويات.":"Pure cow ghee for rich flavor in cooking and sweets.",
-    "طحينة سائلة للحمص والمتبل وصلصات السلطات.":"Liquid tahini for hummus, mutabbal and dressings.",
-    "حلاوة طحينية للفطور مع الخبز والشاي.":"Tahini halva for breakfast with bread and tea.",
-    "شاي للضيافة اليومية بعد الأكل ومع التمر.":"Tea for daily hospitality, after meals and with dates.",
-    "مكسرات للضيافة والتسالي مع القهوة والشاي.":"Nuts for hospitality and snacking with coffee and tea.",
-    "زبيب حلو للتسالي وللأرز والحلويات.":"Sweet raisins for snacking, rice and desserts.",
-    "فول مدمس حبة كبيرة جاهز لفطور سريع.":"Large-bean foul, ready for a quick breakfast.",
-    "فلفل أسود مطحون يضيف حرارة ونكهة للطبخ.":"Ground black pepper for heat and flavor.",
-    "عدس أحمر سريع الطبخ للشوربات والمجدرة.":"Fast-cooking red lentils for soups and mujadara.",
-    "حمص حب للسلطات واليخنات والحمص بالطحينة.":"Chickpeas for salads, stews and hummus.",
-    "بودرة كاري لوصفات الدجاج والخضار على الطريقة الهندية.":"Curry powder for Indian-style chicken and vegetables.",
-    "بذور محمصة للتسالي الخفيفة.":"Roasted seeds for light snacking.",
-    "شبيه قشطة للفطور والحلويات العربية.":"Cream substitute for breakfast and Arabic desserts.",
-    "جبن فيتا للسلطات والفطور والسندويشات.":"Feta cheese for salads, breakfast and sandwiches.",
-    "منتج عربي أصلي لمطبخك اليومي.":"Authentic Arabic product for your daily kitchen.",
-    "حماية يومية من الشمس قبل الخروج، خطوة الصباح الأخيرة.":"Daily sun protection before going out, last morning step.",
-    "ماسك لترطيب اليدين الجافة وتنعيمها.":"Mask to moisturize and soften dry hands.",
-    "ماسك ورقي لترطيب سريع وإشراقة قبل المناسبات.":"Sheet mask for quick hydration and glow.",
-    "زيت شفاه يرطب ويعطي لمعة طبيعية.":"Lip oil that moisturizes with a natural shine.",
-    "عناية لطيفة بمنطقة حول العين.":"Gentle care for the eye area.",
-    "أمبولة بفرشاة لعناية فروة الرأس والشعر.":"Brush ampoule for scalp and hair care.",
-    "يزيل المكياج وواقي الشمس بلطف كخطوة أولى بالليل.":"Gently removes makeup and sunscreen as a first night step.",
-    "بودرة إنزيمية لتنظيف لطيف وتقشير خفيف.":"Enzyme powder for gentle cleansing and light exfoliation.",
-    "تنظيف يومي لطيف بدون شدّ للبشرة.":"Gentle daily cleansing without tightness.",
-    "يرطب ويهيئ البشرة لامتصاص السيروم بعده.":"Hydrates and preps skin to absorb serum.",
-    "بخاخ ترطيب منعش خلال اليوم وفوق المكياج.":"Refreshing hydrating mist during the day and over makeup.",
-    "طقم متكامل لروتين عناية سهل أو هدية كورية.":"Complete set for an easy routine or Korean gift.",
-    "سنتيلا مهدئة، مناسبة للبشرة الحساسة والمتهيجة.":"Soothing centella, suitable for sensitive skin.",
-    "PDRN لدعم ترطيب البشرة ومظهرها المشدود.":"PDRN to support hydration and firmer-looking skin.",
-    "موسين الحلزون لترطيب عميق وملمس ناعم.":"Snail mucin for deep hydration and smooth texture.",
-    "صبار مهدئ ومرطب، لطيف على البشرة الحساسة.":"Soothing, hydrating aloe, gentle on sensitive skin.",
-    "باكوتشيول لطيف لدعم مرونة البشرة ونعومتها.":"Gentle bakuchiol to support elasticity and smoothness.",
-    "فيتامين سي لإشراقة وتوحيد مظهر لون البشرة.":"Vitamin C for glow and even-looking tone.",
-    "ريتينال ليلي لدعم تجدد البشرة ونعومتها، ابدأ تدريجيًا.":"Night retinal to support renewal; start gradually.",
-    "حمض الأزيليك للبشرة المعرضة للحبوب والبقع.":"Azelaic acid for blemish- and spot-prone skin.",
-    "نياسيناميد لدعم توحيد اللون وتقليل مظهر البقع.":"Niacinamide to support even tone and reduce spots' look.",
-    "هيالورونيك لترطيب عميق وبشرة ممتلئة.":"Hyaluronic acid for deep hydration and plump skin.",
-    "سيراميد لدعم حاجز البشرة، مناسب للجافة والحساسة.":"Ceramide to support the skin barrier; for dry, sensitive skin.",
-    "ببتيدات لدعم مرونة البشرة ومظهرها المشدود.":"Peptides to support elasticity and firmer-looking skin.",
-    "كولاجين لترطيب ومرونة مظهر البشرة.":"Collagen for hydration and elastic-looking skin.",
-    "هارتليف مهدئ للبشرة الدهنية والمعرضة للحبوب.":"Soothing heartleaf for oily, blemish-prone skin.",
-    "شجرة الشاي للبشرة الدهنية والمعرضة للحبوب.":"Tea tree for oily, blemish-prone skin.",
-    "سيكا مهدئة للاحمرار والتهيج الخفيف.":"Soothing cica for redness and mild irritation.",
-    "بانثينول مهدئ ومرطب لحاجز البشرة.":"Soothing, hydrating panthenol for the skin barrier.",
-    "عناية كورية فاخرة بمكونات تقليدية مغذية.":"Luxury Korean care with nourishing traditional ingredients.",
-    "لوشن خفيف لترطيب يومي بدون إحساس دهني.":"Light lotion for daily hydration without greasiness.",
-    "سيروم مركز لخطوة علاجية في روتينك اليومي.":"Concentrated serum for a treatment step in your routine.",
-    "كريم مرطب يحبس الرطوبة كخطوة أخيرة بالروتين.":"Moisturizing cream that seals in hydration as a last step.",
-    "عناية كورية أصلية لروتين بشرتك اليومي.":"Authentic Korean skincare for your daily routine."
-  };
-  function benefitText(p){
-    var ar = benefitFor(p);
-    return LANG === "en" ? (BENEFIT_EN[ar] || "") : ar;
-  }
   function shareProduct(p){
     var url = "https://waslkorea.github.io/wasl-store/#product-" + p.id;
     var text = prodName(p) + (p.size ? " (" + prodSize(p) + ")" : "") +
@@ -3071,106 +3169,123 @@
 
   /* ===== Noore-style detailed product explanation ===== */
   function prodType(p){
-    var x = ((p.name||"") + " " + (p.keys||"") + " " + (NAME_EN[p.id]||"")).toLowerCase();
+    var x = hayOf(p);
     function has(){ for (var i=0;i<arguments.length;i++) if (x.indexOf(arguments[i]) !== -1) return true; return false; }
     if (p.cat === "dates") return "dates";
     if (p.cat === "perfumes") return "perfume";
-    if (p.cat === "ginseng") return has("كولاجين","collagen") ? "collagen" : "ginseng";
+    if (p.cat === "ginseng"){
+      if (has("بروبيوتيك","probiotics","lacto")) return "probiotic";
+      if (has("كولاجين","collagen")) return "collagen";
+      return "ginseng";
+    }
     if (p.cat === "food"){
-      if (has("رز","rice","بسمتي")) return "rice";
+      if (has("رز","أرز","rice","بسمتي")) return "rice";
       if (has("شاي","tea")) return "tea";
       if (has("جبن","فيتا","قشطة","feta","qishta")) return "dairy";
       return "food";
     }
-    if (has("واقي شمس","sunscreen","sun ","tone-up sun","cc cream")) return "sunscreen";
+    /* care: exact type first, so shampoo/device/pads never get skin copy */
+    if (has("age-r booster pro","جهاز")) return "device";
+    if (has("شامبو","shampoo")) return "shampoo";
+    if (has("علاج فايف","anti hair loss","protein treatment","علاج الشعر","treatment") && has("شعر","hair","scalp","فروة")) return "hairtreatment";
+    if (has("فروة","scalp") && has("أمبولة","ampoule","brush","فرشاة")) return "scalp";
+    if (has("كوشن","cushion")) return "cushion";
+    if (has("مثبت مكياج","make up fixer","makeup fixer","fixer")) return "fixer";
+    if (has("أعواد قطن","cotton buds","أقراص قطن","cotton round","مناديل إزالة","remover pads")) return "cotton";
+    if (has("مبرد","nail file")) return "nail";
+    if (has("فرشاة سيفن","amazing brush")) return "brush";
+    if (has("كريم جسم","body perfume cream","body cream")) return "bodycream";
+    if (has("لصقات عين","eye patch")) return "eyepatch";
+    if (has("ماسك عين","eye mask")) return "eyepatch";
+    if (has("باد","pad")) return "pads";
+    if (has("واقي شمس","sunscreen","sun cream","sun block","sun serum","sun essence","relief sun","tone-up sun","tone up sun","cc cream","spf")) return "sunscreen";
     if (has("ماسك يدين","hand mask")) return "handmask";
+    if (has("ماسك نوم","sleeping mask","overnight","ليلي","wrapping mask")) return "sleepingmask";
+    if (has("ماسك الطين","mud mask","طين")) return "mudmask";
     if (has("ماسك","mask")) return "mask";
     if (has("زيت شفاه","lip oil")) return "lipoil";
     if (has("عين","eye")) return "eye";
-    if (has("للشعر","grow:turn","growturn")) return "hair";
     if (has("زيت تنظيف","cleansing oil","بلسم تنظيف","grinding balm","cleansing balm")) return "oil";
-    if (has("بودرة تنظيف","enzyme powder")) return "powder";
-    if (has("غسول","رغوة","cleanser","foam")) return "cleanser";
-    if (has("تونر","toner")) return "toner";
+    if (has("بودرة تنظيف","enzyme","cleansing powder")) return "powder";
+    if (has("غسول","رغوة","cleanser","foam","مقشر","peel")) return "cleanser";
     if (has("بخاخ","mist")) return "mist";
-    if (has("طقم","set","trio","kit")) return "set";
+    if (has("تونر","toner")) return "toner";
+    if (has("طقم","set","trio","kit","سفر","travel")) return "set";
+    if (has("أنتيفلامين","antiphlamine")) return "medicated";
     if (has("لوشن","مستحلب","lotion","emulsion")) return "lotion";
-    if (has("سيروم","أمبولة","serum","ampoule","إيسنس","essence","ريدل","reedle")) return "serum";
-    if (has("كريم","بلسم","cream","balm","جل","gel")) return "cream";
+    if (has("كريم","بلسم","cream","balm") && !has("سيروم","serum")) return "cream";
+    if (has("سيروم","أمبولة","serum","ampoule","إيسنس","essence","ريدل","reedle","بوستر","booster","shot","إكسوسوم","exosome","eraser")) return "serum";
+    if (has("كريم","cream","جل","gel")) return "cream";
     return "care";
   }
   var TYPE_LABEL = {
     dates:["تمر","Dates"], perfume:["عطر","Perfume"], ginseng:["جينسنغ","Ginseng"], collagen:["كولاجين","Collagen"],
+    probiotic:["مكمل بروبيتيك","Probiotic supplement"],
     rice:["رز","Rice"], tea:["شاي","Tea"], dairy:["ألبان وأجبان","Dairy"], food:["مواد غذائية","Food"],
+    shampoo:["شامبو","Shampoo"], hairtreatment:["علاج شعر","Hair treatment"], scalp:["عناية بفروة الرأس","Scalp care"],
+    device:["جهاز عناية","Care device"], pads:["باد عناية","Care pads"], cushion:["كوشن مكياج","Makeup cushion"],
+    fixer:["مثبت مكياج","Makeup fixer"], cotton:["قطن ومناديل","Cotton & pads"], nail:["عناية بالأظافر","Nail care"],
+    brush:["فرشاة","Brush"], bodycream:["كريم جسم","Body cream"], eyepatch:["لصقات / ماسك عين","Eye patches / mask"],
+    sleepingmask:["ماسك نوم","Sleeping mask"], mudmask:["ماسك طين","Clay mask"],
     sunscreen:["واقي شمس","Sunscreen"], handmask:["ماسك يدين","Hand mask"], mask:["ماسك","Mask"],
-    lipoil:["زيت شفاه","Lip oil"], eye:["عناية بالعين","Eye care"], hair:["عناية بالشعر","Hair care"],
+    lipoil:["زيت شفاه","Lip oil"], eye:["عناية بالعين","Eye care"],
     oil:["منظف زيتي / بلسم تنظيف","Cleansing oil / balm"], powder:["بودرة تنظيف","Cleansing powder"],
     cleanser:["غسول","Cleanser"], toner:["تونر","Toner"], mist:["بخاخ ترطيب","Hydrating mist"],
-    set:["طقم عناية","Skincare set"], lotion:["لوشن / مستحلب","Lotion / emulsion"],
+    set:["طقم عناية","Skincare set"], lotion:["لوشن / مستحلب","Lotion / emulsion"], medicated:["لوشن موضعي","Topical lotion"],
     serum:["سيروم / أمبولة","Serum / ampoule"], cream:["كريم / بلسم","Cream / balm"], care:["عناية بالبشرة","Skincare"]
   };
+  var SKIN_TYPES_SET = {sunscreen:1,mask:1,sleepingmask:1,mudmask:1,handmask:1,eye:1,eyepatch:1,lipoil:1,oil:1,powder:1,cleanser:1,toner:1,mist:1,set:1,lotion:1,serum:1,cream:1,pads:1,care:1};
   function brandOf(p){
-    var x = ((p.name||"") + " " + (NAME_EN[p.id]||"") + " " + (p.keys||"")).toLowerCase();
-    var brands = ["Beauty of Joseon","SKIN1004","medicube","Dr.Althea","ANUA","COSRX","PURITO","REJURAN","ROUND LAB","EQQUAL BERRY","BIODANCE","AXIS-Y","SOME BY MI","AESTURA","SULWHASOO","ILLIYOON","ONGREDIENTS","TENZERO","Celimax","MEDIPEEL","beplain","VT","TIRTIR","Arencia","RONAS","Centellian24","Kissera","Jigott","Jant Blanc","Yedam Yun Bit","3W","Jung Kwan Jang","lilyeve","SUNGBOON EDITOR","O.TWENTYONE","Dr.Melaxin","ZAIQA","Kasih","Shan","Vital","Alghazaleen","Date Crown","Madinah Delights","Gold Medal","Ferdaus","National","Bestow","Obour Land","BI-ES","Dorall"];
+    var x = hayOf(p);
+    var brands = ["Beauty of Joseon","SKIN1004","medicube","Dr.Althea","ANUA","COSRX","PURITO","REJURAN","ROUND LAB","EQQUAL BERRY","BIODANCE","AXIS-Y","SOME BY MI","AESTURA","SULWHASOO","ILLIYOON","ONGREDIENTS","TENZERO","Celimax","MEDIPEEL","beplain","VT","TIRTIR","Arencia","RONAS","Centellian24","Kissera","Jigott","Jant Blanc","Yedam Yun Bit","3W","Jung Kwan Jang","lilyeve","SUNGBOON EDITOR","O.TWENTYONE","Dr.Melaxin","UNOVE","UDV","AHC","ViveLab","Bioheal Boh","Chamjota","Dr.G","Lagom","Lalarecipe","Guerisson","Kyung Nam Pharm","Lacto-Fit","Nosamwang","Numbuzin","Nature Skin","Sevenstar","Wing","Yuhan","The Face Shop","ZAIQA","Kasih","Shan","Vital","Alghazaleen","Date Crown","Madinah Delights","Gold Medal","Ferdaus","National","Bestow","Obour Land","BI-ES","Dorall"];
     for (var i=0;i<brands.length;i++) if (x.indexOf(brands[i].toLowerCase()) !== -1) return brands[i];
+    if (x.indexOf("bel face") !== -1 || x.indexOf("bel فيس") !== -1) return "Bel";
     return t("متجر وصل","Wasl Store");
   }
   function ingredientsOf(p){
-    var x = ((p.name||"") + " " + (p.keys||"") + " " + (NAME_EN[p.id]||"")).toLowerCase();
-    var map = [
-      [["سنتيلا","centella"],["سنتيلا أسياتيكا","Centella Asiatica"]],
-      [["pdrn"],["PDRN","PDRN"]],
-      [["نياسيناميد","niacinamide"],["نياسيناميد","Niacinamide"]],
-      [["txa","ترانيكساميك","tranex"],["حمض الترانيكساميك TXA","Tranexamic Acid (TXA)"]],
-      [["أزيليك","azelaic"],["حمض الأزيليك","Azelaic Acid"]],
-      [["ريتينال","retinal"],["ريتينال","Retinal"]],
-      [["ريتينول","retinol"],["ريتينول","Retinol"]],
-      [["باكوتشيول","bakuchiol"],["باكوتشيول","Bakuchiol"]],
-      [["فيتامين سي","vitamin c","يوجا","yuja"],["فيتامين سي","Vitamin C"]],
-      [["هيالورونيك","hyaluronic","hyaltoin"],["حمض الهيالورونيك","Hyaluronic Acid"]],
-      [["سيراميد","ceramide"],["سيراميد","Ceramide"]],
-      [["بانثينول","panthenol"],["بانثينول","Panthenol"]],
-      [["ببتيد","peptide"],["ببتيدات","Peptides"]],
-      [["egf"],["EGF","EGF"]],
-      [["كولاجين","collagen"],["كولاجين","Collagen"]],
-      [["حلزون","snail"],["موسين الحلزون","Snail Mucin"]],
-      [["صبار","aloe"],["صبار","Aloe Vera"]],
-      [["هارتليف","heartleaf"],["هارتليف","Heartleaf"]],
-      [["شجرة الشاي","tea tree"],["شجرة الشاي","Tea Tree"]],
-      [["سيكا","cica"],["سيكا","Cica"]],
-      [["بروبيوتيك","probiotics"],["بروبيوتيك","Probiotics"]],
-      [["أرز","rice"],["مستخلص الأرز","Rice Extract"]],
-      [["بتولا","birch"],["عصارة البتولا","Birch Juice"]],
-      [["خيزران","bamboo"],["خيزران","Bamboo"]],
-      [["فول المونغ","mung bean"],["فول المونغ","Mung Bean"]],
-      [["كوجيك","kojic"],["حمض الكوجيك","Kojic Acid"]],
-      [["ساليسيليك","salicylic"],["حمض الساليسيليك","Salicylic Acid"]],
-      [["أحماض","aha","bha","pha"],["أحماض AHA/BHA/PHA","AHA/BHA/PHA"]],
-      [["عسل","honey"],["عسل","Honey"]],
-      [["جينسنغ","ginseng"],["جينسنغ","Ginseng"]],
-      [["رمان","pomegranate"],["رمان","Pomegranate"]],
-      [["كافيار","caviar"],["كافيار","Caviar"]],
-      [["أعشاب البحر","sea kelp"],["أعشاب البحر","Sea Kelp"]],
-      [["ماكغيولي","makgeolli"],["ماكغيولي","Makgeolli"]],
-      [["طين","mud"],["طين","Clay"]],
-      [["حرير","silk"],["حرير","Silk"]]
-    ];
-    var out = [];
-    map.forEach(function(m){
-      for (var i=0;i<m[0].length;i++) if (x.indexOf(m[0][i]) !== -1){ out.push(t(m[1][0], m[1][1])); break; }
-    });
-    if (!out.length){
-      var ty = prodType(p);
-      if (ty === "dates") out = [t("تمر طبيعي","Natural dates")];
-      else if (ty === "rice") out = [t("أرز بسمتي","Basmati rice")];
-      else if (ty === "tea") out = [t("أوراق شاي","Tea leaves")];
-      else if (ty === "perfume") out = [t("تركيبة عطرية (راجع العبوة)","Fragrance composition (see packaging)")];
-      else if (p.cat === "food") out = [t("راجع ملصق العبوة","See package label")];
-      else out = [t("راجع ملصق العبوة لقائمة المكونات","See packaging for the ingredient list")];
+    var ty = prodType(p);
+    if (p.cat === "ginseng"){
+      var supp = ingredientsInfo(p).filter(function(m){ return ["بروبيوتيك","كولاجين","زنك","رمان"].indexOf(m[1]) !== -1; })
+        .map(function(m){ return t(m[1], m[2]); });
+      if (ty === "ginseng") supp.unshift(t("جينسنغ أحمر كوري","Korean red ginseng"));
+      return supp.length ? supp.slice(0,6) : [t("راجع ملصق العبوة","See package label")];
     }
-    return out.slice(0,6);
+    if (p.cat !== "care"){
+      if (ty === "dates") return [t("تمر طبيعي","Natural dates")];
+      if (ty === "rice") return [t("أرز بسمتي","Basmati rice")];
+      if (ty === "tea") return [t("أوراق شاي","Tea leaves")];
+      if (ty === "perfume") return [t("تركيبة عطرية (راجع العبوة)","Fragrance composition (see packaging)")];
+      return [t("راجع ملصق العبوة","See package label")];
+    }
+    var out = ingredientsInfo(p).map(function(m){ return t(m[1], m[2]); });
+    if (out.length) return out.slice(0,6);
+    if (ty === "dates") out = [t("تمر طبيعي","Natural dates")];
+    else if (ty === "rice") out = [t("أرز بسمتي","Basmati rice")];
+    else if (ty === "tea") out = [t("أوراق شاي","Tea leaves")];
+    else if (ty === "perfume") out = [t("تركيبة عطرية (راجع العبوة)","Fragrance composition (see packaging)")];
+    else if (ty === "device") out = [t("جهاز عناية منزلي، يُستخدم مع جل موصل","Home care device, used with conductive gel"), t("راجع دليل الجهاز قبل أول استخدام","Read the device manual before first use")];
+    else if (ty === "cotton") out = [t("قطن ناعم للاستعمال اليومي","Soft cotton for daily use")];
+    else if (ty === "nail" || ty === "brush") out = [t("أداة عملية للاستعمال المنزلي","Practical tool for home use")];
+    else if (ty === "shampoo" || ty === "hairtreatment" || ty === "scalp") out = [t("راجع ملصق العبوة لقائمة المكونات","See packaging for the ingredient list")];
+    else if (p.cat === "food" || p.cat === "ginseng") out = [t("راجع ملصق العبوة","See package label")];
+    else out = [t("راجع ملصق العبوة لقائمة المكونات","See packaging for the ingredient list")];
+    return out;
   }
   var USAGE = {
+    shampoo:[["بلّل الشعر وفروة الرأس بماء فاتر.","Wet hair and scalp with lukewarm water."],["ضع كمية مناسبة ودلّك فروة الرأس بأطراف الأصابع حتى تتكون رغوة.","Apply a suitable amount and massage the scalp with fingertips to lather."],["اشطف جيدًا، وكرر عند الحاجة، ثم أكمل بعلاج أو بلسم.","Rinse well, repeat if needed, then follow with treatment or conditioner."]],
+    hairtreatment:[["بعد الشامبو، ضع العلاج على الشعر المبلل مع التركيز على الأطراف وفروة الرأس.","After shampoo, apply to wet hair, focusing on ends and scalp."],["دلّك بلطف واتركه دقائق حسب تعليمات العبوة.","Massage gently and leave for a few minutes as directed."],["اشطف جيدًا بالماء الفاتر.","Rinse well with lukewarm water."]],
+    scalp:[["على فروة رأس نظيفة وجافة تقريبًا، مرر الفرشاة على مناطق فروة الرأس.","On a clean, mostly dry scalp, glide the brush over scalp areas."],["دلّك بلطف بأطراف الأصابع.","Massage gently with fingertips."],["لا يُشطف، واستخدمه حسب تعليمات العبوة.","Leave on; use as directed on the packaging."]],
+    device:[["نظّف وجهك وضع طبقة من الجل الموصل أو كريم مرطب.","Cleanse your face and apply conductive gel or moisturizer."],["مرر الجهاز بلطف حسب تعليمات الشركة المصنعة ودليل الجهاز.","Glide the device gently as directed by the manufacturer manual."],["نظّف رأس الجهاز بعد الاستعمال واحفظه جافًا.","Clean the device head after use and store dry."]],
+    pads:[["بعد الغسول، امسح الوجه بالباد بلطف أو ضعها على المنطقة المطلوبة دقائق.","After cleansing, wipe gently or place pads on the area for a few minutes."],["ربّت على الباقي حتى يمتص، بدون شطف.","Pat in the remainder; do not rinse."],["أكمل بالكريم، وواقي شمس صباحًا.","Follow with cream, and sunscreen in the morning."]],
+    cushion:[["اضغط الإسفنجة بخفة على الكوشن ووزّع بالتربيت على الوجه.","Press the puff lightly into the cushion and pat over the face."],["ابنِ التغطية بطبقات خفيفة حسب الحاجة.","Build coverage in light layers as needed."],["أعد وضعه خلال اليوم للمسات سريعة.","Reapply during the day for quick touch-ups."]],
+    fixer:[["بعد إنهاء المكياج، رش من مسافة 20–30 سم بحركة X وT.","After makeup, spray from 20–30 cm in X and T motions."],["اتركه يجف بدون لمس الوجه.","Let it dry without touching your face."]],
+    cotton:[["استخدم قطعة نظيفة لكل مرة.","Use a clean piece each time."],["للوجه: ضع التونر على القرص وامسح بلطف، أو ربّت باليد.","For face: apply toner to the pad and wipe gently, or pat by hand."],["تخلص منها بعد الاستعمال ولا تعيد استخدامها.","Dispose after use; do not reuse."]],
+    nail:[["ابرد الأظافر باتجاه واحد لتشكيلها.","File nails in one direction to shape them."],["نعّم الحواف بلطف وتجنب البرد المفرط.","Smooth edges gently and avoid over-filing."]],
+    brush:[["أثناء الغسل، دلّك فروة الرأس بالفرشاة بحركات دائرية لطيفة.","While washing, massage the scalp with the brush in gentle circles."],["اشطف الفرشاة وجففها بعد الاستعمال.","Rinse and dry the brush after use."]],
+    bodycream:[["بعد الاستحمام، ضع الكريم على بشرة الجسم ودلّك حتى يمتص.","After showering, apply to body skin and massage until absorbed."],["ركز على المناطق الجافة كالركب والأكواع.","Focus on dry areas like knees and elbows."]],
+    eyepatch:[["على بشرة نظيفة، ضع اللصقة تحت كل عين.","On clean skin, place a patch under each eye."],["اتركها 10–20 دقيقة ثم أزلها.","Leave for 10–20 minutes, then remove."],["ربّت على الباقي بلطف بدون شطف.","Pat in the remainder gently; do not rinse."]],
+    sleepingmask:[["آخر خطوة بالليل، ضع طبقة مناسبة على الوجه والرقبة.","As the last night step, apply a suitable layer to face and neck."],["اتركه أثناء النوم واشطف صباحًا بالماء أو غسول لطيف.","Leave on overnight and rinse in the morning with water or a gentle cleanser."]],
+    mudmask:[["بعد الغسول، ضع طبقة متساوية مع تجنب العين والشفاه.","After cleansing, apply an even layer avoiding eyes and lips."],["اتركه 10–15 دقيقة حتى يجف جزئيًا.","Leave 10–15 minutes until partly dry."],["اشطف بماء فاتر وأكمل بالتونر والكريم. 1–2 مرة أسبوعيًا.","Rinse with lukewarm water, then toner and cream. 1–2 times a week."]],
     cleanser:[["بلّل وجهك بماء فاتر.","Wet your face with lukewarm water."],["ضع كمية صغيرة ودلّك بلطف بحركات دائرية.","Apply a small amount and massage gently in circles."],["اشطف جيدًا وجفف بالتربيت، صباحًا ومساءً.","Rinse well and pat dry, morning and evening."]],
     oil:[["على بشرة جافة، دلّك كمية مناسبة لإذابة المكياج وواقي الشمس.","On dry skin, massage to melt makeup and sunscreen."],["أضف قليل ماء حتى يتحول لمستحلب حليبي.","Add a little water until it turns milky."],["اشطف، ثم أكمل بغسول مائي عند الحاجة. مساءً.","Rinse, then follow with a water cleanser if needed. Evening."]],
     powder:[["ضع قليلًا من البودرة على يد مبللة واصنع رغوة.","Put a little powder on wet hands and lather."],["دلّك الوجه بلطف بدون فرك قوي.","Massage gently without harsh scrubbing."],["اشطف بالماء الفاتر. 2–3 مرات أسبوعيًا أو حسب تحمل بشرتك.","Rinse with lukewarm water. 2–3 times a week or as tolerated."]],
@@ -3184,7 +3299,6 @@
     mist:[["رش من مسافة 20 سم تقريبًا على الوجه.","Spray from about 20 cm from the face."],["ربّت بلطف أو اتركه يمتص.","Pat gently or let it absorb."],["استخدمه خلال اليوم عند الحاجة للترطيب.","Use during the day whenever hydration is needed."]],
     eye:[["ضع كمية صغيرة جدًا حول العين بإصبع البنصر.","Apply a tiny amount around the eyes with your ring finger."],["ربّت بلطف بدون شدّ الجلد.","Pat gently without pulling the skin."],["صباحًا ومساءً قبل الكريم.","Morning and evening before cream."]],
     lipoil:[["ضع طبقة على الشفاه عند الحاجة.","Apply a layer to the lips as needed."],["أعد وضعه خلال اليوم للترطيب واللمعة.","Reapply during the day for moisture and shine."]],
-    hair:[["ضع على فروة رأس نظيفة وجافة تقريبًا.","Apply to a clean, mostly dry scalp."],["دلّك بالفرشاة أو أطراف الأصابع.","Massage with the brush or fingertips."],["لا يُشطف، واستخدمه حسب تعليمات العبوة.","Leave on; use as directed on the packaging."]],
     set:[["ابدأ بالغسول ثم التونر.","Start with the cleanser, then toner."],["أكمل بالسيروم أو الإيسنس.","Follow with serum or essence."],["اختم بالكريم، وواقي شمس صباحًا.","Finish with cream, and sunscreen in the morning."]],
     dates:[["يُقدَّم مع القهوة العربية أو الشاي.","Serve with Arabic coffee or tea."],["يُحفظ في مكان بارد وجاف، وبالثلاجة بعد الفتح لفترة أطول.","Store cool and dry; refrigerate after opening for longer."]],
     rice:[["اغسل الرز وانقعه 20–30 دقيقة.","Wash and soak the rice 20–30 minutes."],["اطبخه بالماء والملح حسب وصفتك (كبسة، مندي، أبيض).","Cook with water and salt to your recipe (kabsa, mandi, plain)."]],
@@ -3194,45 +3308,81 @@
     perfume:[["رش على نقاط النبض: الرقبة والمعصمين.","Spray on pulse points: neck and wrists."],["لا تفرك المعصمين بعد الرش حتى يثبت العطر.","Do not rub wrists after spraying, to keep the scent."]],
     ginseng:[["يُستخدم حسب تعليمات العبوة.","Use as directed on the packaging."],["يُحفظ في مكان بارد وجاف بعيدًا عن الشمس.","Store cool and dry, away from sunlight."]],
     collagen:[["يُؤخذ حسب تعليمات العبوة.","Take as directed on the packaging."],["يُحفظ في مكان بارد وجاف.","Store in a cool, dry place."]],
+    probiotic:[["يُؤخذ حسب تعليمات العبوة، غالبًا عود واحد يوميًا.","Take as directed on the pack, usually one stick daily."],["يُحفظ في مكان بارد وجاف بعيدًا عن الرطوبة.","Store cool and dry, away from moisture."]],
+    medicated:[["للاستعمال الخارجي فقط: ضع كمية مناسبة على المنطقة المطلوبة ودلّك بلطف.","External use only: apply a suitable amount to the area and massage gently."],["اتبع تعليمات العبوة تمامًا، وتجنب العين والجروح.","Follow the pack directions exactly; avoid eyes and wounds."]],
     care:[["ضع كمية مناسبة على بشرة نظيفة.","Apply a suitable amount to clean skin."],["ربّت بلطف حتى يمتص، صباحًا ومساءً.","Pat gently until absorbed, morning and evening."]]
   };
-  function skinTypeOf(p){
-    var x = ((p.name||"") + " " + (p.keys||"") + " " + (NAME_EN[p.id]||"")).toLowerCase();
+  function usageNote(p){
+    var x = hayOf(p), ty = prodType(p);
     function has(){ for (var i=0;i<arguments.length;i++) if (x.indexOf(arguments[i]) !== -1) return true; return false; }
-    if (p.cat !== "care") return "";
-    if (has("أزيليك","azelaic","هارتليف","heartleaf","شجرة الشاي","tea tree","ساليسيليك","salicylic","معجزة","miracle","مسام","pore")) return t("الدهنية والمعرضة للحبوب","Oily / blemish-prone");
+    if (has("ريتينال","ريتينول","retinal","retinol")) return t("يُستخدم مساءً فقط، ابدأ 2–3 مرات أسبوعيًا، وواقي الشمس صباح اليوم التالي ضروري. تجنبه أثناء الحمل.","Evening only; start 2–3 times a week, and sunscreen next morning is essential. Avoid during pregnancy.");
+    if (has("aha","bha","pha","lha","ساليسيليك","salicylic")) return t("ابدأ 2–3 مرات أسبوعيًا ولا تجمعه بنفس الليلة مع مقشرات أو ريتينول.","Start 2–3 times a week; do not combine the same night with other exfoliants or retinol.");
+    if (has("فيتامين سي","vitamin c","vita c")) return t("يناسب الصباح قبل واقي الشمس، واحفظه بعيدًا عن الشمس المباشرة.","Suits the morning before sunscreen; keep away from direct sunlight.");
+    if (ty === "device") return t("اتبع دليل الجهاز وتحذيراته، ولا تستخدمه على بشرة متهيجة أو مجروحة.","Follow the device manual and warnings; do not use on irritated or broken skin.");
+    if (has("أنتيفلامين","antiphlamine")) return t("للاستعمال الخارجي فقط حسب تعليمات العبوة، ولا يُستخدم على الجروح أو العين.","External use only as directed on the pack; avoid wounds and eyes.");
+    if (SKIN_TYPES_SET[ty]) return t("جرّب على منطقة صغيرة أولًا إذا كانت بشرتك حساسة، وتوقف عند أي تهيج.","Patch-test first if your skin is sensitive, and stop if irritation occurs.");
+    return "";
+  }
+  function skinTypeOf(p){
+    var ty = prodType(p);
+    if (!SKIN_TYPES_SET[ty]) return "";
+    var x = hayOf(p);
+    function has(){ for (var i=0;i<arguments.length;i++) if (x.indexOf(arguments[i]) !== -1) return true; return false; }
+    if (has("أزيليك","azelaic","هارتليف","heartleaf","شجرة الشاي","tea tree","ساليسيليك","salicylic","معجزة","miracle","مسام","pore","طين","mud")) return t("الدهنية والمعرضة للحبوب","Oily / blemish-prone");
     if (has("سنتيلا","centella","سيكا","cica","حساس","sensitive","بدون عطر","unscented","345","147")) return t("الحساسة والمتهيجة","Sensitive / irritated");
     if (has("سيراميد","ceramide","أتوبارير","atobarrier","حاجز","barrier","جافة","dry")) return t("الجافة والحساسة","Dry / sensitive");
     if (has("نياسيناميد","niacinamide","بقع","dark spot","تفتيح","brightening")) return t("جميع الأنواع، خاصة البقع","All types, especially spots");
     return t("جميع أنواع البشرة","All skin types");
   }
+  function suitableFor(p){
+    var ty = prodType(p), x = hayOf(p);
+    if (ty === "shampoo" || ty === "hairtreatment" || ty === "scalp"){
+      if (x.indexOf("تلف") !== -1 || x.indexOf("damage") !== -1) return t("الشعر التالف والجاف","Damaged, dry hair");
+      if (x.indexOf("فروة") !== -1 || x.indexOf("scalp") !== -1) return t("فروة الرأس والشعر اليومي","Scalp and daily hair care");
+      return t("جميع أنواع الشعر","All hair types");
+    }
+    return "";
+  }
   function usageTimeOf(p){
-    var ty = prodType(p);
-    if (ty === "sunscreen") return t("صباحًا","Morning");
-    if (ty === "oil" || ty === "mask" || ty === "handmask" || ty === "powder") return t("مساءً غالبًا","Mostly evening");
-    var x = ((p.name||"") + " " + (NAME_EN[p.id]||"")).toLowerCase();
+    var ty = prodType(p), x = hayOf(p);
+    if (ty === "sunscreen" || ty === "cushion" || ty === "fixer") return t("صباحًا / قبل الخروج","Morning / before going out");
+    if (ty === "shampoo" || ty === "hairtreatment" || ty === "brush") return t("عند الاستحمام","In the shower");
+    if (ty === "perfume") return t("قبل الخروج والمناسبات","Before going out and occasions");
+    if (ty === "probiotic" || ty === "collagen" || ty === "ginseng" || ty === "medicated") return t("حسب تعليمات العبوة","As directed on the pack");
+    if (ty === "oil" || ty === "mask" || ty === "sleepingmask" || ty === "mudmask" || ty === "handmask" || ty === "powder") return t("مساءً غالبًا","Mostly evening");
     if (x.indexOf("ريتين") !== -1 || x.indexOf("retin") !== -1 || x.indexOf("ليلي") !== -1 || x.indexOf("overnight") !== -1) return t("مساءً فقط","Evening only");
-    if (p.cat === "care") return t("صباحًا ومساءً","Morning & evening");
+    if (SKIN_TYPES_SET[ty]) return t("صباحًا ومساءً","Morning & evening");
     return "";
   }
   function benefitBullets(p){
     var ty = prodType(p), b = [benefitText(p)];
-    if (p.cat === "care"){
-      b.push(t("خطوة سهلة تناسب الروتين اليومي بدون تعقيد.","An easy step that fits a simple daily routine."));
-      if (ty === "sunscreen") b.push(t("يُستخدم آخر خطوة صباحًا قبل المكياج أو الخروج.","Use as the last morning step before makeup or going out."));
-      else if (ty === "mask" || ty === "handmask") b.push(t("مناسب قبل المناسبات أو عند جفاف البشرة.","Great before occasions or when skin feels dry."));
-      else b.push(t("ابدأ بكمية صغيرة وراقب تحمل بشرتك أول أسبوع.","Start with a small amount and watch tolerance in week one."));
+    var ings = ingredientsInfo(p);
+    if (ings.length > 1 && SKIN_TYPES_SET[ty])
+      b.push(t("ومعه " + ings[1][1] + "، " + ings[1][3] + ".", "Plus " + ings[1][2] + ", " + ings[1][4] + "."));
+    if (ty === "shampoo" || ty === "hairtreatment" || ty === "scalp"){
+      b.push(t("خطوة أساسية لروتين شعر ناعم ومرتب، ويكمله علاج بعد الغسل.","A core step for soft, tidy hair; pair with a treatment after washing."));
+    } else if (ty === "device"){
+      b.push(t("يُستخدم في البيت مع جل موصل، واتبع دليل الجهاز لنتائج آمنة.","Use at home with conductive gel; follow the manual for safe use."));
+    } else if (ty === "sunscreen"){
+      b.push(t("يُستخدم آخر خطوة صباحًا قبل المكياج أو الخروج، ويُعاد وضعه عند التعرض للشمس.","Last morning step before makeup or going out; reapply in the sun."));
+    } else if (ty === "mask" || ty === "sleepingmask" || ty === "mudmask" || ty === "handmask" || ty === "eyepatch"){
+      b.push(t("مناسب قبل المناسبات أو عند جفاف البشرة وتعبها.","Great before occasions or when skin feels dry and tired."));
+    } else if (SKIN_TYPES_SET[ty]){
+      b.push(t("خطوة سهلة تناسب الروتين اليومي بدون تعقيد، ابدأ بكمية صغيرة أول أسبوع.","An easy step for a simple daily routine; start small in week one."));
     } else if (p.cat === "dates"){
       b.push(t("مناسب للضيافة والهدايا مع القهوة العربية.","Suitable for hospitality and gifts with Arabic coffee."));
     } else if (p.cat === "perfumes"){
-      b.push(t("مناسب للاستعمال اليومي والهدايا.","Suitable for daily wear and gifts."));
+      b.push(t("مناسب للاستعمال اليومي والهدايا، جرّبه في المتجر قبل الشراء.","Suitable for daily wear and gifts; try it in store before buying."));
     } else if (p.cat === "ginseng"){
-      b.push(t("من أشهر منتجات كوريا للهدايا.","One of Korea's well-known gift products."));
+      b.push(t("من أشهر منتجات كوريا للهدايا، والمكمل لا يغني عن غذاء متوازن.","One of Korea's well-known gift products; supplements do not replace a balanced diet."));
+    } else if (p.cat === "food"){
+      b.push(t("متوفر في متجر وصل بإنشون مع منتجات عربية أخرى لمطبخك.","Available at Wasl Store in Incheon with other Arabic kitchen products."));
     } else {
-      b.push(t("منتج عربي أصلي متوفر في متجر وصل بإنشون.","Authentic Arabic product available at Wasl Store, Incheon."));
+      b.push(t("منتج أصلي متوفر في متجر وصل، إنشون.","Authentic product available at Wasl Store, Incheon."));
     }
     return b;
   }
+
   function detailHTML(p){
     var ty = prodType(p);
     var tabs = [
@@ -3251,6 +3401,7 @@
     row(t("القسم","Category"), esc(catLabel(p.cat) || ""));
     if (p.size) row(t("الحجم","Size"), sizeHTML(p, ""));
     row(t("نوع البشرة","Skin type"), esc(skinTypeOf(p)));
+    row(t("المناسب لـ","Suitable for"), esc(suitableFor(p)));
     row(t("وقت الاستخدام","When to use"), esc(usageTimeOf(p)));
     if (p.cat === "care" || p.cat === "ginseng") row(t("بلد المنشأ","Origin"), esc(t("كوريا الجنوبية","South Korea")));
     row(t("التوفر","Availability"), esc(p.stock === 0 ? t("نفدت الكمية حاليًا","Currently sold out") : t("متوفر في متجر وصل، إنشون","Available at Wasl Store, Incheon")));
@@ -3272,31 +3423,65 @@
       '<section class="m-panel on" data-mpanel="benefits"><ul>' +
         benefitBullets(p).map(function(b){ return "<li>" + esc(b) + "</li>"; }).join("") + "</ul></section>" +
       '<section class="m-panel" data-mpanel="usage"><ol>' + steps + "</ol>" +
-        (p.cat === "care" ? '<p class="m-note">' + t("جرّب على منطقة صغيرة أولًا إذا كانت بشرتك حساسة، وتوقف عند أي تهيج.","Patch-test first if your skin is sensitive, and stop if irritation occurs.") + "</p>" : "") + "</section>" +
+        (usageNote(p) ? '<p class="m-note">' + esc(usageNote(p)) + "</p>" : "") + "</section>" +
       '<section class="m-panel" data-mpanel="ingredients"><ul>' + ings + "</ul>" +
-        '<p class="m-note">' + t("مكونات رئيسية مذكورة في اسم المنتج أو نوعه، وليست قائمة مكونات كاملة (INCI). راجع العبوة للقائمة الكاملة.","Key ingredients from the product name/type, not a full INCI list. See packaging for the full list.") + "</p></section>" +
+        (ingredientsInfo(p).length ? '<p class="m-note">' + t("مكونات رئيسية مذكورة في اسم المنتج، وليست قائمة مكونات كاملة (INCI). راجع العبوة للقائمة الكاملة.","Key ingredients from the product name, not a full INCI list. See packaging for the full list.") + "</p>" : "") + "</section>" +
       '<section class="m-panel" data-mpanel="info"><dl class="info-grid">' + info + "</dl></section>" +
       '<section class="m-panel" data-mpanel="faq">' + faqs.map(function(f){
         return '<div class="faq-item"><b>' + esc(f[0]) + "</b>" + esc(f[1]) + "</div>";
       }).join("") + "</section>";
   }
+  var COMPLEMENT = {
+    shampoo:["hairtreatment","scalp","shampoo"], hairtreatment:["shampoo","scalp"], scalp:["shampoo","hairtreatment"],
+    brush:["shampoo","scalp"], device:["cream","serum","mask"],
+    cleanser:["toner","serum","pads"], oil:["cleanser","toner"], powder:["toner","cream"],
+    toner:["serum","cream","pads"], pads:["cream","serum","toner"], serum:["cream","sunscreen","toner"],
+    cream:["serum","sunscreen","toner"], lotion:["serum","cream"], mist:["cream","serum"],
+    sunscreen:["serum","cream","cushion"], mask:["cream","serum"], sleepingmask:["serum","cream"],
+    mudmask:["toner","cream"], handmask:["cream","lotion"], eye:["cream","serum"], eyepatch:["eye","cream"],
+    lipoil:["mask","cream"], set:["sunscreen","mask","serum"], bodycream:["perfume","lotion"],
+    cushion:["fixer","sunscreen","mist"], fixer:["cushion","sunscreen"], cotton:["toner","pads","cleanser"], medicated:["bodycream","lotion"],
+    nail:["cotton","nail"], care:["serum","cream"],
+    dates:["tea","food","dates"], tea:["dates","food"], rice:["food","tea"], dairy:["food","dates"], food:["dates","tea","food"],
+    perfume:["perfume","bodycream"], ginseng:["ginseng","probiotic","collagen"],
+    probiotic:["probiotic","collagen","ginseng"], collagen:["collagen","probiotic","ginseng"]
+  };
   function relatedOf(p){
+    var ty = prodType(p), pref = COMPLEMENT[ty] || [ty];
+    var myBrand = brandOf(p);
     var pool = PRODUCTS.filter(function(q){
+      return q.id !== p.id && q.price != null && q.stock !== 0 && pref.indexOf(prodType(q)) !== -1;
+    });
+    if (pool.length < 2) pool = PRODUCTS.filter(function(q){
       return q.id !== p.id && q.cat === p.cat && q.price != null && q.stock !== 0;
     });
-    var ty = prodType(p);
     pool.sort(function(a, b){
-      var sa = (prodType(a) !== ty ? 0 : 2) + (isBest(a) ? 0 : 1);
-      var sb = (prodType(b) !== ty ? 0 : 2) + (isBest(b) ? 0 : 1);
-      return sa - sb;
+      function score(q){
+        var s = pref.indexOf(prodType(q)) * 10;
+        if (brandOf(q) === myBrand) s -= 3;
+        if (ty === "device" && hayOf(q).indexOf("booster gel") !== -1) s -= 5;
+        if (ty === "nail" && (hayOf(q).indexOf("nail") !== -1 || hayOf(q).indexOf("أظافر") !== -1)) s -= 5;
+        if (isBest(q)) s -= 2;
+        return s;
+      }
+      return score(a) - score(b);
     });
     return pool.slice(0, 2);
+  }
+  function routineHeading(p){
+    var ty = prodType(p);
+    if (ty === "shampoo" || ty === "hairtreatment" || ty === "scalp" || ty === "brush") return t("أكملي عناية شعرك","Complete your hair care");
+    if (p.cat === "dates" || p.cat === "food") return t("أكمل ضيافتك وسفرتك","Complete your table");
+    if (p.cat === "perfumes") return t("قد يعجبك أيضًا","You may also like");
+    if (p.cat === "ginseng") return t("من نفس القسم","From the same section");
+    if (ty === "device" || ty === "cotton" || ty === "nail" || ty === "cushion" || ty === "fixer") return t("يكملها معك","Pairs well with");
+    return t("أكملي روتينك","Complete your routine");
   }
   function routineHTML(p){
     var rel = relatedOf(p);
     if (!rel.length) return "";
     var total = rel.reduce(function(s2, q){ return s2 + q.price; }, 0);
-    return '<div class="routine"><h4>' + t("أكملي روتينك","Complete your routine") + "</h4>" +
+    return '<div class="routine"><h4>' + routineHeading(p) + "</h4>" +
       rel.map(function(q){
         return '<label class="routine-item"><input type="checkbox" data-routine="' + q.id + '" checked />' +
           (q.img ? '<img src="' + q.img + '" alt="' + esc(prodName(q)) + '" loading="lazy" decoding="async" />' : "") +
@@ -4251,7 +4436,24 @@
     "biodance-collagen-mask": {id:"MavUlv3z-cw", by:"Biodance"},
     "aestura-atobarrier-cream-30": {id:"Ehdx_sudYD0", by:"AESTURA"},
     "aestura-atobarrier-cream-80": {id:"Ehdx_sudYD0", by:"AESTURA"},
-    "aestura-hydro-essence": {id:"dTimiVfqSK8", by:"AESTURA"}
+    "aestura-hydro-essence": {id:"dTimiVfqSK8", by:"AESTURA"},
+    "skin1004-madagascar-centella-hyalu-cica-water-fit-sun-50ml": {id:"cJI96M6X5vg", by:"SKIN1004 Korea"},
+    "axisy-glow-serum": {id:"Kk2qzVukKqQ", by:"AXIS-Y"},
+    "unove-deep-damage-repair-shampoo-sweet-breeze-500g": {id:"C2oK3NCQi-8", by:"UNOVE 어노브"},
+    "rejuran-turnover-ampoule": {id:"-ypEAcacPPE", by:"리쥬란코스메틱"},
+    "roundlab-birch-cream": {id:"e0uf_hDS2WQ", by:"라운드랩 ROUNDLAB"},
+    "medicube-age-r-booster-pro-x2-pink": {id:"t_g9Sl7afrA", by:"Medicube"},
+    "medicube-age-r-booster-pro-x2-white": {id:"t_g9Sl7afrA", by:"Medicube"},
+    "medicube-zero-pore-pad-155g70pads": {id:"g35DHZmLAtg", by:"Medicube"},
+    "medicube-collagen-jelly-cream-50ml": {id:"65-0IW9Hm98", by:"Medicube_Global"},
+    "medicube-collagen-jelly-cream-110ml": {id:"65-0IW9Hm98", by:"Medicube_Global"},
+    "illiyoon-ato-lotion": {id:"X9gBjPnlBiI", by:"일리윤illiyoon"},
+    "purito-bamboo-cream": {id:"hR_sYSdXeO0", by:"Purito Seoul"},
+    "dralthea-147-cream": {id:"IcL-SU3OmkE", by:"Dr.Althea"},
+    "arencia-fresh-green-rice-mochi-cleanser-120g": {id:"FfXHGevJUJM", by:"Arencia 아렌시아"},
+    "cosrx-lowph-cleanser": {id:"Rcm7vs6IObc", by:"COSRX 코스알엑스"},
+    "roundlab-birch-moisturizing-sunscreen": {id:"w2m7n4QJP8k", by:"Round Lab US"},
+    "skin1004-madagascar-centella-ampoule-55ml": {id:"Ls0_3eGIf2I", by:"SKIN1004 Korea"}
   };
   function videoHTML(p){
     var v = VIDEOS[p.id];
