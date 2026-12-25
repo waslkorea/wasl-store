@@ -2938,7 +2938,73 @@
     return { count:count, sub:sub, grand: sub };
   }
 
+
+  /* ---------- visit analytics (anonymous counters, admin-only display) ----------
+     Supabase wasl_state writes need the admin auth session, so anonymous
+     visitors cannot increment there. Abacus is a free no-account counter:
+     only aggregate numbers are stored, no personal data, no cookies. */
+  var ANALYTICS = (function(){
+    var qs = new URLSearchParams(location.search);
+    var ns = qs.get("analyticsTest") === "1" ? "wasl-store-test-8f3k2" : "wasl-store-yeonsu-7k4m9";
+    var base = "https://abacus.jasoncameron.dev";
+    function dayKey(offsetDays){
+      var d = new Date(Date.now() + (offsetDays || 0) * 86400000);
+      try {
+        return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+      } catch(e){
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+    }
+    function hit(key){
+      try {
+        fetch(base + "/hit/" + ns + "/" + encodeURIComponent(key), { keepalive: true }).catch(function(){});
+      } catch(e){}
+    }
+    function get(key){
+      return fetch(base + "/get/" + ns + "/" + encodeURIComponent(key))
+        .then(function(r){ return r.ok ? r.json() : { value: 0 }; })
+        .then(function(j){ return (j && typeof j.value === "number") ? j.value : 0; })
+        .catch(function(){ return null; });
+    }
+    var src = (qs.get("src") || qs.get("utm_source") || "").toLowerCase();
+    var isWhatsApp = src === "whatsapp" || src === "wa";
+    function trackVisit(){
+      if (location.hash === "#admin") return;
+      try { if (sessionStorage.getItem("wasl_session_v1")) return; } catch(e){}
+      try {
+        if (sessionStorage.getItem("wasl_visit_v1")) return;
+        sessionStorage.setItem("wasl_visit_v1", "1");
+      } catch(e){}
+      hit("visits_total");
+      hit("visits_" + dayKey(0));
+      if (isWhatsApp){
+        hit("src_whatsapp_total");
+        hit("src_whatsapp_" + dayKey(0));
+      }
+    }
+    var lastProductView = { id: null, at: 0 };
+    function productView(id){
+      var now = Date.now();
+      if (lastProductView.id === id && now - lastProductView.at < 3000) return;
+      lastProductView = { id: id, at: now };
+      hit("product_views_total");
+      hit("product_views_" + dayKey(0));
+    }
+    function addCart(n){
+      for (var i = 0; i < (n || 1); i++){ hit("add_cart_total"); hit("add_cart_" + dayKey(0)); }
+    }
+    function checkoutClick(){
+      hit("whatsapp_orders_total");
+      hit("whatsapp_orders_" + dayKey(0));
+    }
+    trackVisit();
+    return { ns: ns, dayKey: dayKey, get: get, productView: productView,
+             addCart: addCart, checkoutClick: checkoutClick, isWhatsApp: isWhatsApp };
+  })();
+  window.__waslAnalytics = ANALYTICS;
+
   function addToCart(id){
+    ANALYTICS.addCart(1);
     cart.set(id, (cart.get(id) || 0) + 1);
     updateCart();
     toast(t("أُضيف إلى السلة: ","Added to cart: ") + prodName(BY_ID[id]));
@@ -3024,6 +3090,7 @@
     lines.push((en ? "Products total: " : "مجموع المنتجات: ") + fmtKRW(totals.sub));
     if (CUR !== "KRW") lines.push(en ? "Approximate total: " + fmt(totals.sub) + " (approximate; final total in KRW)" : "المجموع التقريبي: " + fmt(totals.sub) + " (سعر تقريبي، النهائي بالوون)");
     lines.push("");
+    ANALYTICS.checkoutClick();
     var name = document.getElementById("custName").value.trim();
     var addr = document.getElementById("custAddr").value.trim();
     lines.push((en ? "Name: " : "الاسم: ") + name);
@@ -3638,6 +3705,7 @@
   }
   function openProduct(id, skipHistory){
     var p = BY_ID[id]; if (!p) return;
+    ANALYTICS.productView(id);
     stopProductVideo();
     lbId = id; lbQty = 1;
     var closeBtn = lb.querySelector("[data-lb-close]");
@@ -3719,9 +3787,10 @@
         var rid = cb.getAttribute("data-routine");
         cart.set(rid, (cart.get(rid) || 0) + 1); added++;
       });
-      if (added){ updateCart(); closeLightbox(); toast(t("أُضيفت منتجات الروتين إلى السلة","Routine products added to cart")); }
+      if (added){ ANALYTICS.addCart(added); updateCart(); closeLightbox(); toast(t("أُضيفت منتجات الروتين إلى السلة","Routine products added to cart")); }
     }
     else if (e.target.closest("[data-lb-add]")){
+      ANALYTICS.addCart(lbQty);
       cart.set(lbId, (cart.get(lbId) || 0) + lbQty);
       updateCart(); closeLightbox(); toast(t("أُضيف إلى السلة","Added to cart"));
     }
@@ -3750,7 +3819,7 @@
     '<span id="syncStatus" class="a-note"></span>' +
     '<button class="a-btn ghost small" type="button" data-adm-close>إغلاق</button></div>' +
     '<div class="admin-tabs" id="admTabs">' +
-    ["products:المنتجات","sales:مبيعات اليوم","stock:المخزون","reports:التقارير"].map(function(t){
+    ["visits:الزيارات","products:المنتجات","sales:مبيعات اليوم","stock:المخزون","reports:التقارير"].map(function(t){
       var p = t.split(":");
       return '<button type="button" data-tab="' + p[0] + '" aria-pressed="' + (p[0] === "products") + '">' + p[1] + '</button>';
     }).join("") + '</div>' +
@@ -3765,6 +3834,67 @@
   function salesOn(key){ return DB.sales.filter(function(s){ return todayKey(s.ts) === key; }); }
   function sumSales(list){ return list.reduce(function(a, s){ return a + s.total; }, 0); }
   function refreshStore(){ applyProducts(); cart.clear(); updateCart(); render(); }
+
+
+  function admVisits(){
+    setTimeout(loadVisitStats, 30);
+    return '<h4 style="margin:4px 0 10px">زيارات الموقع</h4>' +
+      '<div id="visitStats"><p class="a-note">جارٍ تحميل الأرقام…</p></div>' +
+      '<h4>رابط المجموعات (واتساب)</h4>' +
+      '<p class="a-note">أرسل هذا الرابط في مجموعات الواتساب عشان تنحسب زياراتهم لوحدها:</p>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+      '<input id="waTrackLink" readonly dir="ltr" style="flex:1;min-width:240px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)" value="https://waslkorea.github.io/wasl-store/?src=whatsapp" />' +
+      '<button class="a-btn small" type="button" id="copyWaLink">نسخ الرابط</button></div>' +
+      '<p class="a-note">العدّ يبدأ من يوم نشر هذه النسخة، والزيارات اللي قبلها ما تنحسب. الزيارة تنحسب مرة وحدة في جلسة التصفح، وزياراتك وأنت داخل لوحة التحكم ما تنحسب. ما فيه أي بيانات شخصية ولا كوكيز، والأرقام ما تظهر للزبائن.</p>';
+  }
+  function loadVisitStats(){
+    var box = document.getElementById("visitStats");
+    if (!box) return;
+    var copyBtn = document.getElementById("copyWaLink");
+    if (copyBtn) copyBtn.addEventListener("click", function(){
+      var inp = document.getElementById("waTrackLink");
+      inp.select();
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(inp.value).then(function(){ toast("نُسخ رابط المجموعات"); }, function(){});
+      }
+    });
+    var keys = ["visits_total", "visits_" + ANALYTICS.dayKey(0), "visits_" + ANALYTICS.dayKey(-1),
+      "src_whatsapp_total", "src_whatsapp_" + ANALYTICS.dayKey(0),
+      "product_views_total", "product_views_" + ANALYTICS.dayKey(0),
+      "add_cart_total", "add_cart_" + ANALYTICS.dayKey(0),
+      "whatsapp_orders_total", "whatsapp_orders_" + ANALYTICS.dayKey(0)];
+    for (var i = 2; i < 7; i++) keys.push("visits_" + ANALYTICS.dayKey(-i));
+    Promise.all(keys.map(function(k){ return ANALYTICS.get(k); })).then(function(v){
+      var box2 = document.getElementById("visitStats");
+      if (!box2) return;
+      if (v[0] === null){
+        box2.innerHTML = '<p class="a-note">تعذّر تحميل الأرقام، تحقق من الإنترنت وحاول مرة ثانية.</p>' +
+          '<button class="a-btn ghost small" type="button" onclick="document.querySelector(\'[data-tab=visits]\').click()">تحديث</button>';
+        return;
+      }
+      var last7 = v[1] + v[2] + v[11] + v[12] + v[13] + v[14] + v[15];
+      function stat(val, label){
+        return '<div class="a-stat"><b class="num">' + val.toLocaleString("en-US") + '</b><span>' + label + '</span></div>';
+      }
+      box2.innerHTML = '<div class="a-grid">' +
+        stat(v[1], "زيارة اليوم") +
+        stat(v[2], "زيارة أمس") +
+        stat(last7, "زيارة آخر 7 أيام") +
+        stat(v[0], "إجمالي الزيارات") +
+        stat(v[4], "من الواتساب اليوم") +
+        stat(v[3], "من الواتساب إجمالي") +
+        stat(v[6], "فتح منتج اليوم") +
+        stat(v[5], "فتح منتج إجمالي") +
+        stat(v[8], "إضافة للسلة اليوم") +
+        stat(v[7], "إضافة للسلة إجمالي") +
+        stat(v[10], "ضغط طلب واتساب اليوم") +
+        stat(v[9], "ضغط طلب واتساب إجمالي") +
+        '</div>' +
+        '<button class="a-btn ghost small" type="button" id="refreshVisits">تحديث الأرقام</button>';
+      var rb = document.getElementById("refreshVisits");
+      if (rb) rb.addEventListener("click", loadVisitStats);
+    });
+  }
 
   function admProducts(){
     var rows = PRODUCTS.map(function(p){
@@ -3945,7 +4075,8 @@
       b.setAttribute("aria-pressed", b.getAttribute("data-tab") === admTab ? "true" : "false");
     });
     var body = document.getElementById("admBody");
-    body.innerHTML = admTab === "products" ? admProducts()
+    body.innerHTML = admTab === "visits" ? admVisits()
+      : admTab === "products" ? admProducts()
       : admTab === "sales" ? admSales()
       : admTab === "stock" ? admStock() : admReports();
     bindAdmin(body);
