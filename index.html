@@ -4077,7 +4077,8 @@
       '<div class="a-stat"><b class="num">' + today.length + '</b><span>عملية بيع اليوم</span></div>' +
       '<div class="a-stat"><b class="num">' + today.reduce(function(a, s){ return a + s.qty; }, 0) + '</b><span>قطعة مباعة اليوم</span></div></div>' +
       '<div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">' +
-      '<button class="a-btn small" type="button" data-share-today>📤 إرسال للمدير</button>' +
+      '<button class="a-btn small" type="button" data-share-image-today>📷 إرسال كصورة للمدير</button>' +
+      '<button class="a-btn ghost small" type="button" data-share-today>📤 إرسال كنص</button>' +
       '<button class="a-btn ghost small" type="button" data-copy-today>📋 نسخ التقرير</button>' +
       '<button class="a-btn ghost small" type="button" data-print-today>🖨 طباعة تقرير اليوم</button></div>' +
       '<h4 style="margin:4px 0 10px">مبيعات اليوم بالتفصيل</h4>' +
@@ -4259,6 +4260,156 @@
     }
   }
 
+  function wrapCanvasText(ctx, text, maxWidth){
+    var words = String(text || "").split(/\s+/).filter(Boolean);
+    if (!words.length) return [""];
+    var lines = [], line = words[0];
+    for (var i = 1; i < words.length; i++){
+      var test = line + " " + words[i];
+      if (ctx.measureText(test).width <= maxWidth) line = test;
+      else { lines.push(line); line = words[i]; }
+    }
+    lines.push(line);
+    return lines;
+  }
+  function todayReportCanvas(){
+    var today = salesOn(todayKey()).slice().reverse();
+    var W = 1080, PAD = 56, CW = W - PAD * 2;
+    var cols = [
+      { label:"الوقت", w:130 }, { label:"المنتج", w:378 }, { label:"الكمية", w:92 },
+      { label:"المبلغ", w:190 }, { label:"الدفع", w:178 }
+    ];
+    var measure = document.createElement("canvas").getContext("2d");
+    var font = function(weight, size){ return weight + " " + size + "px 'Segoe UI', Tahoma, Arial, sans-serif"; };
+    var rows = today.map(function(s){
+      measure.font = font("600", 27);
+      var nameLines = wrapCanvasText(measure, s.name, cols[1].w - 28);
+      measure.font = font("400", 23);
+      var noteLines = s.note ? wrapCanvasText(measure, s.note, cols[1].w - 28) : [];
+      var h = Math.max(64, nameLines.length * 36 + noteLines.length * 31 + 26);
+      return { sale:s, nameLines:nameLines, noteLines:noteLines, h:h };
+    });
+    var byPay = {};
+    today.forEach(function(s){ byPay[s.pay || "غير محدد"] = (byPay[s.pay || "غير محدد"] || 0) + s.total; });
+    var payKeys = Object.keys(byPay);
+    var headerH = 252, summaryH = 132, payH = payKeys.length ? 58 : 0;
+    var tableHeadH = 58;
+    var bodyH = rows.length ? rows.reduce(function(a, r){ return a + r.h; }, 0) : 76;
+    var H = headerH + summaryH + payH + tableHeadH + bodyH + 118;
+    var canvas = document.createElement("canvas");
+    canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+    ctx.direction = "rtl";
+    ctx.textBaseline = "middle";
+    /* header, like the printed report */
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#0f3d27"; ctx.font = font("800", 54);
+    ctx.fillText("متجر وصل", W / 2, 62);
+    ctx.fillStyle = "#444444"; ctx.font = font("400", 27);
+    ctx.fillText("تمر ورز عربي، عطور وهدايا كورية — يونسو، إنشون", W / 2, 116);
+    ctx.direction = "ltr"; ctx.font = font("600", 27);
+    ctx.fillText("+82 10-3024-4050", W / 2, 156);
+    ctx.direction = "rtl";
+    ctx.fillStyle = "#0f3d27"; ctx.fillRect(PAD, 188, CW, 4);
+    ctx.fillStyle = "#111111"; ctx.font = font("800", 38); ctx.textAlign = "right";
+    ctx.fillText("تقرير مبيعات اليوم", W - PAD - 44, 226);
+    var now = new Date();
+    ctx.font = font("400", 26); ctx.fillStyle = "#444444"; ctx.textAlign = "left";
+    ctx.fillText(todayKey() + " — " + String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0"), PAD, 226);
+    /* summary */
+    var y = headerH;
+    var stats = [
+      { v: sumSales(today).toLocaleString("en-US") + " وون", l:"مبيعات اليوم" },
+      { v: String(today.length), l:"عملية بيع" },
+      { v: String(today.reduce(function(a, s){ return a + s.qty; }, 0)), l:"قطعة مباعة" }
+    ];
+    var boxW = (CW - 24) / 3;
+    stats.forEach(function(st, i){
+      var x = W - PAD - (i + 1) * boxW - i * 12;
+      ctx.fillStyle = "#f3ecdc";
+      ctx.beginPath(); ctx.roundRect(x, y, boxW, 104, 16); ctx.fill();
+      ctx.strokeStyle = "#d8c9a3"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.textAlign = "center"; ctx.fillStyle = "#0f3d27"; ctx.font = font("800", 36);
+      ctx.fillText(st.v, x + boxW / 2, y + 38);
+      ctx.fillStyle = "#555555"; ctx.font = font("400", 25);
+      ctx.fillText(st.l, x + boxW / 2, y + 76);
+    });
+    y += summaryH;
+    if (payKeys.length){
+      ctx.textAlign = "right"; ctx.fillStyle = "#333333"; ctx.font = font("600", 26);
+      ctx.fillText("حسب الدفع: " + payKeys.map(function(k){
+        return k + " " + byPay[k].toLocaleString("en-US") + " وون";
+      }).join("  •  "), W - PAD - 44, y + 24);
+      y += payH;
+    }
+    /* table */
+    var colX = [], acc = W - PAD;
+    cols.forEach(function(c){ acc -= c.w; colX.push(acc); });
+    ctx.fillStyle = "#efe7d5"; ctx.fillRect(PAD, y, CW, tableHeadH);
+    ctx.strokeStyle = "#bbbbbb"; ctx.lineWidth = 1.5;
+    ctx.strokeRect(PAD, y, CW, tableHeadH);
+    ctx.fillStyle = "#111111"; ctx.font = font("800", 27); ctx.textAlign = "center";
+    cols.forEach(function(c, i){
+      ctx.fillText(c.label, colX[i] + c.w / 2, y + tableHeadH / 2);
+      if (i) { ctx.beginPath(); ctx.moveTo(colX[i] + c.w, y); ctx.lineTo(colX[i] + c.w, y + tableHeadH); ctx.stroke(); }
+    });
+    y += tableHeadH;
+    if (!rows.length){
+      ctx.strokeRect(PAD, y, CW, bodyH);
+      ctx.fillStyle = "#555555"; ctx.font = font("400", 28);
+      ctx.fillText("لا مبيعات مسجلة اليوم بعد.", W / 2, y + bodyH / 2);
+      y += bodyH;
+    }
+    rows.forEach(function(r, ri){
+      var s = r.sale, d = new Date(s.ts);
+      if (ri % 2 === 1){ ctx.fillStyle = "#faf7ef"; ctx.fillRect(PAD, y, CW, r.h); }
+      ctx.strokeStyle = "#cccccc"; ctx.strokeRect(PAD, y, CW, r.h);
+      cols.forEach(function(c, i){
+        if (i){ ctx.beginPath(); ctx.moveTo(colX[i] + c.w, y); ctx.lineTo(colX[i] + c.w, y + r.h); ctx.stroke(); }
+      });
+      ctx.fillStyle = "#111111"; ctx.textAlign = "center"; ctx.font = font("600", 27);
+      ctx.fillText(String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"), colX[0] + cols[0].w / 2, y + r.h / 2);
+      ctx.fillText(String(s.qty), colX[2] + cols[2].w / 2, y + r.h / 2);
+      ctx.font = font("800", 27);
+      ctx.fillText(s.total.toLocaleString("en-US"), colX[3] + cols[3].w / 2, y + r.h / 2 - 14);
+      ctx.font = font("400", 22); ctx.fillStyle = "#666666";
+      ctx.fillText("وون", colX[3] + cols[3].w / 2, y + r.h / 2 + 20);
+      ctx.fillStyle = "#111111"; ctx.font = font("600", 26);
+      ctx.fillText(s.pay || "", colX[4] + cols[4].w / 2, y + r.h / 2);
+      ctx.textAlign = "right"; ctx.fillStyle = "#111111"; ctx.font = font("600", 27);
+      var ly = y + 30;
+      r.nameLines.forEach(function(line){ ctx.fillText(line, colX[1] + cols[1].w - 58, ly); ly += 36; });
+      ctx.fillStyle = "#666666"; ctx.font = font("400", 23);
+      r.noteLines.forEach(function(line){ ctx.fillText(line, colX[1] + cols[1].w - 58, ly); ly += 31; });
+      y += r.h;
+    });
+    ctx.textAlign = "center"; ctx.fillStyle = "#444444"; ctx.font = font("400", 26);
+    ctx.fillText("شكرًا لتعاملكم مع متجر وصل", W / 2, y + 52);
+    return canvas;
+  }
+  function shareTodayImage(){
+    try {
+      var canvas = todayReportCanvas();
+      var dataUrl = canvas.toDataURL("image/png");
+      var bin = atob(dataUrl.split(",")[1]);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var file = new File([bytes], "wasl-sales-" + todayKey() + ".png", { type:"image/png" });
+      if (navigator.canShare && navigator.canShare({ files:[file] })){
+        navigator.share({ title:"تقرير مبيعات اليوم — متجر وصل", files:[file] }).catch(function(){});
+      } else {
+        var a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = file.name;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        toast("نزّلت صورة التقرير، أرسلها للمدير من ملفاتك");
+      }
+    } catch(e){
+      toast("ما قدرت أعمل الصورة، جرّب إرسال كنص");
+    }
+  }
+
   function renderAdmin(){
     Array.prototype.forEach.call(document.querySelectorAll("#admTabs button"), function(b){
       b.setAttribute("aria-pressed", b.getAttribute("data-tab") === admTab ? "true" : "false");
@@ -4397,6 +4548,9 @@
       else if (e.target.closest("[data-invoice]")){
         var sale = DB.sales.filter(function(x){ return x.id === e.target.closest("[data-invoice]").getAttribute("data-invoice"); })[0];
         if (sale) printDoc("فاتورة بيع", invoiceHTML(sale));
+      }
+      else if (e.target.closest("[data-share-image-today]")){
+        shareTodayImage();
       }
       else if (e.target.closest("[data-share-today]")){
         shareTodayReport();
