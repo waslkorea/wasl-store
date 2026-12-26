@@ -4076,7 +4076,14 @@
       '<div class="a-stat"><b class="num">' + sumSales(today).toLocaleString("en-US") + ' وون</b><span>مبيعات اليوم</span></div>' +
       '<div class="a-stat"><b class="num">' + today.length + '</b><span>عملية بيع اليوم</span></div>' +
       '<div class="a-stat"><b class="num">' + today.reduce(function(a, s){ return a + s.qty; }, 0) + '</b><span>قطعة مباعة اليوم</span></div></div>' +
-      '<div style="margin-bottom:12px"><button class="a-btn ghost small" type="button" data-print-today>🖨 طباعة تقرير اليوم</button></div>' +
+      '<div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button class="a-btn small" type="button" data-share-today>📤 إرسال للمدير</button>' +
+      '<button class="a-btn ghost small" type="button" data-copy-today>📋 نسخ التقرير</button>' +
+      '<button class="a-btn ghost small" type="button" data-print-today>🖨 طباعة تقرير اليوم</button></div>' +
+      '<h4 style="margin:4px 0 10px">مبيعات اليوم بالتفصيل</h4>' +
+      (today.length
+        ? '<div style="overflow:auto;margin-bottom:18px"><table class="a-table"><thead><tr><th>الوقت</th><th>المنتج</th><th>الكمية</th><th>المبلغ</th><th>الدفع</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+        : '<p class="a-note" style="margin-bottom:18px">لا مبيعات مسجلة اليوم بعد.</p>') +
       '<h4 style="margin:4px 0 10px">تسجيل عملية بيع</h4>' +
       '<form class="a-form" id="saleForm">' +
        '<div class="full"><label>المنتج</label><select name="product"><option value="__custom__">✏️ منتج خاص / سلة كاملة (اكتب الاسم والسعر بنفسك)</option>' + opts + '</select></div>' +
@@ -4085,10 +4092,7 @@
       '<div><label>سعر القطعة بالوون (اتركه فارغًا لسعر المنتج)</label><input name="price" type="number" min="0" step="100" /></div>' +
       '<div><label>طريقة الدفع</label><select name="pay"><option>نقدًا</option><option>تحويل بنكي</option><option>بطاقة</option><option>واتساب</option></select></div>' +
       '<div><label>ملاحظة</label><input name="note" placeholder="اختياري" /></div>' +
-      '<div class="full"><button class="a-btn" type="submit">تسجيل البيع</button></div></form>' +
-      (today.length
-        ? '<div style="overflow:auto"><table class="a-table"><thead><tr><th>الوقت</th><th>المنتج</th><th>الكمية</th><th>المبلغ</th><th>الدفع</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
-        : '<p class="a-note">لا مبيعات مسجلة اليوم بعد.</p>');
+      '<div class="full"><button class="a-btn" type="submit">تسجيل البيع</button></div></form>';
   }
 
   function admStock(){
@@ -4197,6 +4201,62 @@
           '<td>' + esc(s.name) + '</td><td>' + s.qty + '</td><td>' + s.total.toLocaleString("en-US") + ' وون</td><td>' + esc(s.pay || "") + '</td><td>' + esc(s.note || "") + '</td></tr>';
       }).join("") + '</tbody></table>' +
       '<div class="p-total">المجموع: ' + sumSales(list).toLocaleString("en-US") + ' وون — ' + list.length + ' عملية</div>';
+  }
+
+  function todayReportText(){
+    var today = salesOn(todayKey());
+    var byPay = {};
+    today.forEach(function(s){ byPay[s.pay || "غير محدد"] = (byPay[s.pay || "غير محدد"] || 0) + s.total; });
+    var lines = [
+      "متجر وصل — تقرير مبيعات اليوم",
+      "التاريخ: " + todayKey(),
+      "المجموع: " + sumSales(today).toLocaleString("en-US") + " وون",
+      "عدد العمليات: " + today.length,
+      "القطع المباعة: " + today.reduce(function(a, s){ return a + s.qty; }, 0),
+      ""
+    ];
+    if (Object.keys(byPay).length){
+      lines.push("حسب طريقة الدفع:");
+      Object.keys(byPay).forEach(function(k){
+        lines.push("- " + k + ": " + byPay[k].toLocaleString("en-US") + " وون");
+      });
+      lines.push("");
+    }
+    lines.push("التفاصيل:");
+    if (!today.length) lines.push("لا مبيعات مسجلة اليوم بعد.");
+    today.slice().reverse().forEach(function(s, i){
+      var d = new Date(s.ts);
+      var time = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+      lines.push((i + 1) + ". " + time + " — " + s.name + " × " + s.qty + " = " +
+        s.total.toLocaleString("en-US") + " وون (" + (s.pay || "غير محدد") + ")" +
+        (s.note ? " — " + s.note : ""));
+    });
+    return lines.join("\n");
+  }
+  function copyTodayReport(){
+    var text = todayReportText();
+    function done(){ toast("نُسخ تقرير مبيعات اليوم، الصقه للمدير"); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(); });
+    } else fallbackCopy();
+    function fallbackCopy(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch(e){ toast("ما قدرت أنسخ، جرّب زر الإرسال"); }
+      document.body.removeChild(ta);
+    }
+  }
+  function shareTodayReport(){
+    var text = todayReportText();
+    if (navigator.share){
+      navigator.share({ title: "تقرير مبيعات اليوم — متجر وصل", text: text }).catch(function(){});
+    } else {
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+    }
   }
 
   function renderAdmin(){
@@ -4337,6 +4397,12 @@
       else if (e.target.closest("[data-invoice]")){
         var sale = DB.sales.filter(function(x){ return x.id === e.target.closest("[data-invoice]").getAttribute("data-invoice"); })[0];
         if (sale) printDoc("فاتورة بيع", invoiceHTML(sale));
+      }
+      else if (e.target.closest("[data-share-today]")){
+        shareTodayReport();
+      }
+      else if (e.target.closest("[data-copy-today]")){
+        copyTodayReport();
       }
       else if (e.target.closest("[data-print-today]")){
         printDoc("تقرير مبيعات اليوم", salesTableHTML(salesOn(todayKey())));
